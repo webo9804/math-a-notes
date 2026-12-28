@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>數A 紅筆手札（雌小鬼破防版）</title>
+  <title>數A筆記</title>
   <style>
     :root {
       --bg: #111318;
@@ -893,8 +893,7 @@
   <div class="shell">
     <aside class="sidebar" id="sidebar">
       <div class="sb-head">
-        <div class="sb-brand">數A 紅筆手札</div>
-        <div class="sb-sub">學測總複習・雌小鬼破防版</div>
+        <div class="sb-brand">數A筆記</div>
       </div>
       <nav class="sb-nav" id="sb-nav"></nav>
       <div class="sb-status">
@@ -2945,7 +2944,7 @@
       else CHAPTERS.forEach(c => c.sections.forEach(s => { if (state.stars.includes(s.id)) items.push({ t: `★ CH ${c.num}・${s.title}`, b: renderSectionBody(s) }); }));
       if (!items.length) { whisper("還沒標記任何星號重點，是要印白紙喔♡"); return; }
       document.getElementById("print-sheet").innerHTML = `
-        <div class="ps-head"><strong>數A 紅筆手札・考前小抄</strong><span>共 ${items.length} 節</span></div>
+        <div class="ps-head"><strong>數A筆記・考前小抄</strong><span>共 ${items.length} 節</span></div>
         <div class="ps-cols">${items.map(x => `<div class="ps-item"><h3>${x.t}</h3>${x.b}</div>`).join("")}</div>`;
       window.print();
     }
