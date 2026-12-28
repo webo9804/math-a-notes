@@ -1496,6 +1496,43 @@
     };
 
     function renderEx(id) {
+      const e = EXAMPLES[id];
+      if (!e) return "";
+      const st = state.ex[id] || {};
+      const done = !!st.done;
+      const peek = !!st.peek;
+      const solved = done || peek;
+      const hasWrong = st.wrongIdx !== undefined;
+      return `
+        <div class="ex-card" id="ex-${id}">
+          <div class="ex-head">
+            <div class="ex-q">${e.q}</div>
+            ${!solved ? `<button class="mini-link" onclick="peekEx('${id}')">偷看詳解</button>` : `<span style="font-size:0.75rem;color:${done ? 'var(--mint)' : 'var(--crimson)'};">${done ? '✓ 已破關' : '已偷看'}</span>`}
+          </div>
+          <div class="ex-setup">${e.setup}</div>
+          <div class="ex-turn">
+            <div class="ex-turn-q">${e.turn}</div>
+            <div class="ex-btns">
+              ${e.opts.map((o, i) => {
+                let cls = "";
+                if (solved && i === e.ans) cls = "right";
+                else if (st.wrongIdx === i) cls = "wrong";
+                return `<button class="ex-btn ${cls}" onclick="pickEx('${id}',${i})">${o}</button>`;
+              }).join("")}
+            </div>
+            <div class="ex-roast" style="display:${hasWrong && !solved ? 'block' : 'none'}">💬 ${e.roast}</div>
+          </div>
+          <div class="ex-sol ${solved ? 'show' : ''} ${peek ? 'peek' : ''}"><strong>詳解：</strong>${e.sol}</div>
+        </div>`;
+    }
+
+    function renderSectionBody(s) {
+      const exHtml = (s.examples && s.examples.length)
+        ? `<div class="ex-wrap">${s.examples.map(id => renderEx(id)).join("")}</div>`
+        : "";
+      return `${s.body}${exHtml}`;
+    }
+
     // ================= 11 CHAPTERS DATA (100% CORRECTED + FULL MATH A CONCEPTS) =================
     const CHAPTERS = [
       {
@@ -2771,6 +2808,7 @@
     function pickEx(id, idx) {
       const e = EXAMPLES[id];
       if (!state.ex[id]) state.ex[id] = {};
+      if (state.ex[id].done || state.ex[id].peek) return;
       if (idx === e.ans) {
         const firstTry = state.ex[id].wrongIdx === undefined;
         state.ex[id].done = true;
