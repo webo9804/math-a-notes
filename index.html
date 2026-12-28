@@ -1,0 +1,3376 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>數A 紅筆手札（雌小鬼破防版）</title>
+  <style>
+    :root {
+      --bg: #111318;
+      --surface: #171a21;
+      --inset: #1d212b;
+      --border: rgba(255, 255, 255, 0.08);
+      --border-strong: rgba(255, 255, 255, 0.16);
+      --text: #e8ebf0;
+      --muted: #8f98a8;
+      --dim: #5d6575;
+      --crimson: #f43f5e;
+      --crimson-soft: rgba(244, 63, 94, 0.11);
+      --crimson-border: rgba(244, 63, 94, 0.36);
+      --mint: #34d399;
+      --mint-soft: rgba(52, 211, 153, 0.11);
+      --mint-border: rgba(52, 211, 153, 0.35);
+      --amber: #eab308;
+      --graph: rgba(255, 255, 255, 0.032);
+      --sidebar-w: 256px;
+      --sans: -apple-system, BlinkMacSystemFont, "PingFang TC", "Hiragino Sans CNS", "Noto Sans TC", "Microsoft JhengHei", sans-serif;
+      --serif: "Songti TC", "Noto Serif TC", "PMingLiU", Georgia, serif;
+      --mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
+    }
+
+    body.light {
+      --bg: #f8f7f3;
+      --surface: #ffffff;
+      --inset: #f2f0ea;
+      --border: #e3dfd6;
+      --border-strong: #cbc6ba;
+      --text: #1c1e24;
+      --muted: #5f6673;
+      --dim: #9299a6;
+      --crimson: #d9264e;
+      --crimson-soft: rgba(217, 38, 78, 0.075);
+      --crimson-border: rgba(217, 38, 78, 0.3);
+      --mint: #0d9468;
+      --mint-soft: rgba(13, 148, 104, 0.085);
+      --mint-border: rgba(13, 148, 104, 0.3);
+      --amber: #b45309;
+      --graph: rgba(28, 30, 36, 0.045);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html { font-size: 15px; scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      font-family: var(--sans);
+      background-color: var(--bg);
+      background-image:
+        linear-gradient(to right, var(--graph) 1px, transparent 1px),
+        linear-gradient(to bottom, var(--graph) 1px, transparent 1px);
+      background-size: 24px 24px;
+      color: var(--text);
+      line-height: 1.78;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+
+    /* ================= LAYOUT ================= */
+    .shell { display: flex; min-height: 100vh; }
+
+    .sidebar {
+      position: fixed;
+      top: 0; left: 0; bottom: 0;
+      width: var(--sidebar-w);
+      background: var(--surface);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      z-index: 60;
+      transition: transform 0.2s ease;
+    }
+    .sb-head {
+      padding: 18px 16px 14px;
+      border-bottom: 1px solid var(--border);
+    }
+    .sb-brand {
+      font-family: var(--serif);
+      font-size: 1.06rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+    }
+    .sb-sub {
+      font-size: 0.73rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .sb-nav {
+      flex: 1;
+      overflow-y: auto;
+      padding: 10px 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .nav-sep {
+      height: 1px;
+      background: var(--border);
+      margin: 6px 8px;
+    }
+    .nav-item {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 7px 10px;
+      border: 1px solid transparent;
+      border-radius: 6px;
+      background: transparent;
+      color: var(--muted);
+      font-family: var(--sans);
+      font-size: 0.83rem;
+      text-align: left;
+      cursor: pointer;
+      transition: background 0.12s, color 0.12s, border-color 0.12s;
+    }
+    .nav-item:hover { background: var(--inset); color: var(--text); }
+    .nav-item.active {
+      background: var(--inset);
+      border-color: var(--border-strong);
+      color: var(--text);
+      font-weight: 600;
+    }
+    .nav-left { display: flex; align-items: center; gap: 8px; min-width: 0; }
+    .nav-em { width: 18px; text-align: center; font-size: 0.9rem; flex-shrink: 0; }
+    .nav-name { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .nav-frac { font-family: var(--mono); font-size: 0.71rem; color: var(--dim); flex-shrink: 0; }
+    .nav-item.active .nav-frac { color: var(--crimson); }
+
+    /* Editorial Domination / Break Status Block (Non-gamified) */
+    .sb-status {
+      padding: 12px 14px;
+      border-top: 1px solid var(--border);
+      background: var(--inset);
+    }
+    .st-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.72rem;
+      color: var(--muted);
+      margin-bottom: 5px;
+    }
+    .st-badge {
+      font-family: var(--mono);
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: var(--crimson);
+    }
+    .st-badge.shaken { color: var(--amber); }
+    .st-badge.broken { color: var(--mint); }
+    .st-quote {
+      font-size: 0.76rem;
+      line-height: 1.55;
+      color: var(--text);
+      border-left: 2px solid var(--crimson);
+      padding-left: 8px;
+      margin: 0;
+    }
+    .st-quote.broken { border-left-color: var(--mint); }
+
+    .main {
+      flex: 1;
+      margin-left: var(--sidebar-w);
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Top Bar */
+    .topbar {
+      position: sticky;
+      top: 0;
+      height: 50px;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 24px;
+      gap: 12px;
+      z-index: 40;
+    }
+    .tb-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .tb-crumb {
+      font-size: 0.85rem;
+      font-weight: 600;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .tb-right { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      height: 30px;
+      padding: 0 10px;
+      border-radius: 5px;
+      border: 1px solid var(--border);
+      background: transparent;
+      color: var(--muted);
+      font-family: var(--sans);
+      font-size: 0.77rem;
+      cursor: pointer;
+      transition: border-color 0.12s, color 0.12s, background 0.12s;
+      white-space: nowrap;
+    }
+    .btn:hover { color: var(--text); border-color: var(--border-strong); background: var(--inset); }
+    .btn.on {
+      background: var(--crimson-soft);
+      border-color: var(--crimson-border);
+      color: var(--crimson);
+      font-weight: 600;
+    }
+    .btn.mint-on {
+      background: var(--mint-soft);
+      border-color: var(--mint-border);
+      color: var(--mint);
+      font-weight: 600;
+    }
+    .btn:disabled { opacity: 0.35; cursor: not-allowed; }
+    .kbd {
+      font-family: var(--mono);
+      font-size: 0.65rem;
+      color: var(--dim);
+      padding: 0 4px;
+      border: 1px solid var(--border);
+      border-radius: 3px;
+    }
+    .menu-btn { display: none; }
+    .drawer-scrim { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.52); z-index: 55; }
+
+    /* ================= EDITORIAL CONTENT ================= */
+    .page {
+      max-width: 1050px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 34px 28px 104px;
+    }
+
+    .ch-header {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 275px;
+      gap: 32px;
+      padding-bottom: 22px;
+      margin-bottom: 6px;
+      border-bottom: 1px solid var(--border-strong);
+      align-items: end;
+    }
+    .ch-num {
+      font-family: var(--mono);
+      font-size: 0.73rem;
+      color: var(--crimson);
+      letter-spacing: 0.1em;
+      margin-bottom: 6px;
+    }
+    .ch-title {
+      font-family: var(--serif);
+      font-size: 1.82rem;
+      font-weight: 700;
+      margin: 0 0 6px;
+      line-height: 1.25;
+    }
+    .ch-desc { font-size: 0.85rem; color: var(--muted); margin: 0; }
+
+    /* 2-Column Section */
+    .sec {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 275px;
+      gap: 32px;
+      padding: 26px 0;
+      border-bottom: 1px solid var(--border);
+      align-items: start;
+      transition: background 0.25s ease, outline-color 0.25s ease;
+    }
+    .sec.kbd-focus {
+      background: rgba(244, 63, 94, 0.045);
+      margin: 0 -14px;
+      padding-left: 14px;
+      padding-right: 14px;
+      border-radius: 6px;
+      outline: 1px solid var(--crimson-border);
+    }
+    .sec.flash {
+      background: var(--crimson-soft);
+      margin: 0 -14px;
+      padding-left: 14px;
+      padding-right: 14px;
+      border-radius: 6px;
+    }
+    .sec-body { min-width: 0; }
+    .sec-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .sec-h2 {
+      font-size: 1.05rem;
+      font-weight: 700;
+      margin: 0;
+    }
+    .sec-actions { display: flex; align-items: center; gap: 4px; flex-shrink: 0; }
+    .mini-link {
+      border: 1px solid var(--border);
+      background: transparent;
+      color: var(--muted);
+      font-size: 0.72rem;
+      padding: 2px 7px;
+      border-radius: 4px;
+      cursor: pointer;
+    }
+    .mini-link:hover { color: var(--text); border-color: var(--border-strong); background: var(--inset); }
+    .star-btn {
+      border: none;
+      background: transparent;
+      color: var(--dim);
+      font-size: 0.98rem;
+      cursor: pointer;
+      padding: 2px 6px;
+      border-radius: 4px;
+    }
+    .star-btn:hover, .star-btn.starred { color: var(--amber); }
+
+    /* Right Margin Note (2px Red-Line Mesugaki Marginalia) */
+    .marginalia {
+      border-left: 2px solid var(--crimson);
+      padding: 2px 0 2px 14px;
+      font-size: 0.81rem;
+      line-height: 1.7;
+      color: var(--muted);
+    }
+    .marginalia strong { color: var(--crimson); font-weight: 600; }
+
+    /* Lists, Grids, Tables */
+    ul.pts {
+      margin: 0 0 12px;
+      padding-left: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      font-size: 0.93rem;
+    }
+    ul.pts li::marker { color: var(--dim); }
+    .f-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 10px;
+      margin: 12px 0;
+    }
+    .f-box {
+      padding: 12px 14px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+    }
+    .f-label {
+      font-size: 0.74rem;
+      color: var(--muted);
+      margin-bottom: 6px;
+      font-weight: 600;
+    }
+    .f-strip {
+      margin: 12px 0;
+      padding: 11px 14px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      overflow-x: auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px 20px;
+      font-family: var(--serif);
+      font-size: 0.97rem;
+    }
+    .tbl-wrap {
+      overflow-x: auto;
+      margin: 12px 0;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      background: var(--surface);
+    }
+    table { width: 100%; border-collapse: collapse; font-size: 0.85rem; min-width: 280px; }
+    th, td { padding: 8px 11px; border-bottom: 1px solid var(--border); text-align: left; }
+    th { font-size: 0.75rem; color: var(--muted); font-weight: 600; background: var(--inset); }
+    tr:last-child td { border-bottom: none; }
+
+    /* Pure HTML/CSS Math */
+    .m { font-family: var(--serif); white-space: nowrap; }
+    .frac {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      vertical-align: middle;
+      margin: 0 3px;
+      font-size: 0.88em;
+      line-height: 1.15;
+    }
+    .frac .num { border-bottom: 1px solid currentColor; padding: 0 4px 1px; }
+    .frac .den { padding: 1px 4px 0; }
+    .sqrt { display: inline-flex; align-items: stretch; vertical-align: middle; margin: 0 2px; }
+    .sqrt::before { content: "√"; font-size: 1.05em; line-height: 1.05; margin-right: 1px; }
+    .sqrt > span { border-top: 1px solid currentColor; padding: 1px 3px 0; line-height: 1.15; }
+    .overline { border-top: 1px solid currentColor; display: inline-block; line-height: 1.05; }
+    .vec { position: relative; display: inline-block; padding-top: 5px; line-height: 1.05; }
+    .vec::before { content: "→"; position: absolute; top: -5px; left: 50%; transform: translateX(-50%); font-size: 0.64em; color: var(--crimson); }
+    .mat, .det {
+      display: inline-grid;
+      gap: 2px 10px;
+      padding: 2px 8px;
+      vertical-align: middle;
+      text-align: center;
+      margin: 0 3px;
+      font-size: 0.9em;
+    }
+    .c2 { grid-template-columns: repeat(2, auto); }
+    .c3 { grid-template-columns: repeat(3, auto); }
+    .mat { border-left: 1.5px solid currentColor; border-right: 1.5px solid currentColor; border-radius: 2px; }
+    .det { border-left: 1.5px solid var(--crimson); border-right: 1.5px solid var(--crimson); }
+    .sys { display: inline-flex; align-items: center; vertical-align: middle; gap: 6px; }
+    .sys::before {
+      content: "";
+      align-self: stretch;
+      width: 6px;
+      border-left: 1.5px solid currentColor;
+      border-top: 1.5px solid currentColor;
+      border-bottom: 1.5px solid currentColor;
+      border-radius: 4px 0 0 4px;
+    }
+    .sys > span { display: flex; flex-direction: column; gap: 2px; text-align: left; }
+
+    /* SVG Diagram Box */
+    .fig {
+      margin: 14px 0;
+      padding: 14px;
+      background-color: var(--inset);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      text-align: center;
+    }
+    .fig svg { width: 100%; height: auto; max-height: 220px; display: block; margin: 0 auto; }
+    .fig.tall svg { max-height: 250px; }
+    .fig-cap { font-family: var(--mono); font-size: 0.73rem; color: var(--muted); margin-top: 8px; }
+    .fig-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      margin: 14px 0;
+    }
+    .fig-grid .fig { margin: 0; }
+    .svg-3d { cursor: grab; user-select: none; touch-action: none; }
+    .svg-3d:active { cursor: grabbing; }
+
+    /* Interactive Lab + Target Mode */
+    .lab {
+      margin: 14px 0;
+      padding: 14px 16px;
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      border-radius: 6px;
+    }
+    .lab-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--border);
+    }
+    .lab-title { font-size: 0.82rem; font-weight: 700; color: var(--text); }
+    .lab-target-box {
+      display: none;
+      margin-bottom: 10px;
+      padding: 9px 12px;
+      border-left: 2px solid var(--crimson);
+      background: var(--crimson-soft);
+      border-radius: 0 5px 5px 0;
+      font-size: 0.82rem;
+    }
+    .lab-target-box.show { display: block; }
+    .lab-target-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-top: 6px;
+    }
+    .lab-status { font-family: var(--mono); font-size: 0.75rem; color: var(--muted); }
+    .lab-status.pass { color: var(--mint); font-weight: 600; }
+    .lab-ctrl {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px 14px;
+      margin-bottom: 10px;
+      font-size: 0.79rem;
+      color: var(--muted);
+    }
+    .lab-ctrl label { display: inline-flex; align-items: center; gap: 6px; }
+    .lab-ctrl strong { font-family: var(--mono); color: var(--text); min-width: 34px; display: inline-block; }
+    input[type="range"] { accent-color: var(--crimson); width: 88px; cursor: pointer; }
+    .seg { display: inline-flex; flex-wrap: wrap; gap: 4px; }
+    .seg button {
+      padding: 3px 8px;
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      background: var(--inset);
+      color: var(--muted);
+      font-size: 0.75rem;
+      cursor: pointer;
+    }
+    .seg button.on {
+      background: var(--crimson-soft);
+      border-color: var(--crimson-border);
+      color: var(--crimson);
+      font-weight: 600;
+    }
+
+    /* Turning-Point Step-by-Step Worked Examples */
+    .ex-wrap { margin-top: 14px; display: flex; flex-direction: column; gap: 10px; }
+    .ex-card {
+      padding: 13px 15px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+    }
+    .ex-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 6px;
+    }
+    .ex-q { font-size: 0.9rem; font-weight: 700; }
+    .ex-setup { font-size: 0.85rem; color: var(--muted); margin-bottom: 9px; }
+    .ex-turn {
+      padding: 9px 11px;
+      background: var(--inset);
+      border: 1px solid var(--border);
+      border-radius: 5px;
+      font-size: 0.84rem;
+    }
+    .ex-turn-q { font-weight: 600; margin-bottom: 7px; color: var(--text); }
+    .ex-btns { display: flex; flex-wrap: wrap; gap: 8px; }
+    .ex-btn {
+      padding: 6px 11px;
+      border-radius: 5px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 0.8rem;
+      cursor: pointer;
+      transition: border-color 0.12s, background 0.12s;
+    }
+    .ex-btn:hover { border-color: var(--crimson); background: var(--crimson-soft); }
+    .ex-btn.wrong { border-color: var(--crimson); background: var(--crimson-soft); color: var(--crimson); }
+    .ex-btn.right { border-color: var(--mint); background: var(--mint-soft); color: var(--mint); font-weight: 600; }
+    .ex-roast {
+      margin-top: 7px;
+      font-size: 0.8rem;
+      color: var(--crimson);
+      display: none;
+    }
+    .ex-sol {
+      margin-top: 10px;
+      padding: 9px 12px;
+      border-left: 2px solid var(--mint);
+      background: var(--mint-soft);
+      border-radius: 0 5px 5px 0;
+      font-size: 0.86rem;
+      display: none;
+    }
+    .ex-sol.show { display: block; }
+    .ex-sol.peek { border-left-color: var(--crimson); background: var(--crimson-soft); }
+
+    /* Pure-Concept Quiz */
+    .quiz-wrap {
+      margin-top: 30px;
+      padding-top: 22px;
+      border-top: 1px solid var(--border-strong);
+      max-width: 720px;
+    }
+    .quiz-title {
+      font-family: var(--serif);
+      font-size: 1.12rem;
+      font-weight: 700;
+      margin: 0 0 12px;
+    }
+    .q-card { padding: 15px 0; border-bottom: 1px solid var(--border); }
+    .q-card:last-child { border-bottom: none; }
+    .q-stem { font-size: 0.92rem; font-weight: 600; margin-bottom: 10px; }
+    .q-opts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+    .q-opt {
+      padding: 8px 12px;
+      border-radius: 5px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-family: var(--sans);
+      font-size: 0.83rem;
+      text-align: left;
+      cursor: pointer;
+    }
+    .q-opt:hover { border-color: var(--border-strong); background: var(--inset); }
+    .q-opt.ok { border-color: var(--mint); background: var(--mint-soft); color: var(--mint); font-weight: 600; }
+    .q-opt.bad { border-color: var(--crimson); background: var(--crimson-soft); color: var(--crimson); }
+    .q-fb {
+      margin-top: 9px;
+      padding: 8px 12px;
+      border-left: 2px solid var(--crimson);
+      background: var(--inset);
+      font-size: 0.82rem;
+      display: none;
+    }
+    .q-fb.ok { border-left-color: var(--mint); }
+
+    /* 3-Second True/False Blitz View */
+    .tf-box {
+      max-width: 680px;
+      margin: 18px 0;
+      padding: 24px;
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      border-radius: 8px;
+    }
+    .tf-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-family: var(--mono);
+      font-size: 0.76rem;
+      color: var(--muted);
+      margin-bottom: 10px;
+    }
+    .tf-timer-track {
+      height: 3px;
+      background: var(--inset);
+      border-radius: 2px;
+      overflow: hidden;
+      margin-bottom: 18px;
+    }
+    .tf-timer-bar {
+      height: 100%;
+      width: 100%;
+      background: var(--crimson);
+      transition: width 0.08s linear;
+    }
+    .tf-stem {
+      font-family: var(--serif);
+      font-size: 1.18rem;
+      font-weight: 700;
+      line-height: 1.55;
+      min-height: 68px;
+      margin-bottom: 18px;
+    }
+    .tf-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .tf-btn {
+      height: 46px;
+      border-radius: 6px;
+      border: 1px solid var(--border-strong);
+      background: var(--inset);
+      color: var(--text);
+      font-size: 0.95rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .tf-btn:hover { border-color: var(--crimson); }
+    .tf-btn.t-ok { border-color: var(--mint); background: var(--mint-soft); color: var(--mint); }
+    .tf-btn.t-bad { border-color: var(--crimson); background: var(--crimson-soft); color: var(--crimson); }
+    .tf-fb {
+      margin-top: 14px;
+      padding: 10px 14px;
+      border-left: 2px solid var(--crimson);
+      background: var(--inset);
+      font-size: 0.85rem;
+      display: none;
+    }
+    .tf-fb.ok { border-left-color: var(--mint); }
+
+    /* Prev / Next Footer */
+    .ch-nav {
+      max-width: 720px;
+      margin-top: 34px;
+      padding-top: 18px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+    .kbd-hint { font-family: var(--mono); font-size: 0.71rem; color: var(--dim); }
+
+    /* Margin Whisper Toast (3.5s auto-fade) */
+    .whisper {
+      position: fixed;
+      right: 22px;
+      bottom: 22px;
+      max-width: 340px;
+      padding: 10px 14px;
+      background: var(--surface);
+      border: 1px solid var(--crimson-border);
+      border-left: 3px solid var(--crimson);
+      border-radius: 6px;
+      font-size: 0.82rem;
+      line-height: 1.55;
+      color: var(--text);
+      box-shadow: 0 8px 24px rgba(0,0,0,0.32);
+      z-index: 95;
+      opacity: 0;
+      transform: translateY(10px);
+      pointer-events: none;
+      transition: opacity 0.22s ease, transform 0.22s ease;
+    }
+    .whisper.show { opacity: 1; transform: translateY(0); }
+    .whisper.break { border-color: var(--mint-border); border-left-color: var(--mint); }
+
+    /* Modals */
+    .modal-bg {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.58);
+      z-index: 90;
+      align-items: flex-start;
+      justify-content: center;
+      padding: 9vh 16px 20px;
+    }
+    .modal-bg.open { display: flex; }
+    .modal {
+      width: 100%;
+      max-width: 560px;
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      border-radius: 8px;
+      overflow: hidden;
+    }
+    .modal.wide { max-width: 820px; }
+    .modal-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--border);
+    }
+    .search-inp {
+      width: 100%;
+      border: none;
+      outline: none;
+      background: transparent;
+      color: var(--text);
+      font-family: var(--sans);
+      font-size: 0.94rem;
+    }
+    .search-list { max-height: 54vh; overflow-y: auto; }
+    .sr-row {
+      width: 100%;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 16px;
+      border: none;
+      border-bottom: 1px solid var(--border);
+      background: transparent;
+      color: var(--text);
+      font-family: var(--sans);
+      font-size: 0.85rem;
+      text-align: left;
+      cursor: pointer;
+    }
+    .sr-row:hover { background: var(--inset); }
+    .sr-meta { font-family: var(--mono); font-size: 0.71rem; color: var(--muted); flex-shrink: 0; }
+    .modal-body { max-height: 70vh; overflow-y: auto; padding: 16px; }
+
+    /* Twin Formula 2D/3D Modal */
+    .twin-card {
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      margin-bottom: 12px;
+      overflow: hidden;
+      background: var(--inset);
+    }
+    .twin-head {
+      padding: 8px 12px;
+      font-size: 0.83rem;
+      font-weight: 700;
+      border-bottom: 1px solid var(--border);
+      background: var(--surface);
+    }
+    .twin-grid { display: grid; grid-template-columns: 1fr 1fr; }
+    .twin-col { padding: 10px 12px; font-size: 0.84rem; }
+    .twin-col:first-child { border-right: 1px solid var(--border); }
+    .twin-tag { font-family: var(--mono); font-size: 0.7rem; color: var(--crimson); margin-bottom: 4px; }
+    .twin-note {
+      padding: 7px 12px;
+      border-top: 1px solid var(--border);
+      font-size: 0.78rem;
+      color: var(--muted);
+      border-left: 2px solid var(--crimson);
+    }
+
+    /* Mobile Bottom Thumb Bar (NO RED FILM!) */
+    .mob-bar {
+      display: none;
+      position: fixed;
+      left: 0; right: 0; bottom: 0;
+      height: 54px;
+      background: var(--surface);
+      border-top: 1px solid var(--border-strong);
+      z-index: 50;
+      grid-template-columns: repeat(5, 1fr);
+    }
+    .mob-bar button {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-family: var(--sans);
+      font-size: 0.72rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      cursor: pointer;
+    }
+    .mob-bar button:active, .mob-bar button.on { color: var(--crimson); font-weight: 600; }
+
+    /* Responsive */
+    @media (max-width: 1060px) {
+      .ch-header, .sec { grid-template-columns: 1fr; gap: 12px; }
+      .marginalia {
+        background: var(--crimson-soft);
+        padding: 8px 12px;
+        border-radius: 0 5px 5px 0;
+      }
+    }
+    @media (max-width: 860px) {
+      .sidebar { transform: translateX(-100%); }
+      .sidebar.open { transform: translateX(0); }
+      .drawer-scrim.open { display: block; }
+      .main { margin-left: 0; }
+      .menu-btn { display: inline-flex; }
+      .topbar { padding: 0 12px; }
+      .page { padding: 20px 14px 86px; }
+      .hide-sm { display: none; }
+      .q-opts, .twin-grid, .fig-grid { grid-template-columns: 1fr; }
+      .twin-col:first-child { border-right: none; border-bottom: 1px solid var(--border); }
+      .mob-bar { display: grid; }
+      .whisper { right: 12px; left: 12px; bottom: 64px; max-width: none; }
+    }
+
+    /* Clean Print Cheat-Sheet */
+    #print-sheet { display: none; }
+    @media print {
+      body { background: #fff !important; color: #000 !important; font-size: 11px !important; line-height: 1.45 !important; }
+      .shell, .modal-bg, .drawer-scrim, .mob-bar, .whisper { display: none !important; }
+      #print-sheet { display: block !important; }
+      #print-sheet .ps-head {
+        border-bottom: 1.5px solid #000;
+        padding-bottom: 6px;
+        margin-bottom: 12px;
+        display: flex;
+        justify-content: space-between;
+      }
+      #print-sheet .ps-cols { column-count: 2; column-gap: 18px; }
+      #print-sheet .ps-item { break-inside: avoid; border: 1px solid #ccc; padding: 8px 10px; margin-bottom: 10px; }
+      #print-sheet .ps-item h3 { margin: 0 0 6px; font-size: 12px; border-bottom: 1px solid #e5e5e5; padding-bottom: 3px; }
+      #print-sheet .lab, #print-sheet .star-btn, #print-sheet .marginalia, #print-sheet .ex-turn, #print-sheet .mini-link { display: none !important; }
+      #print-sheet .ex-sol { display: block !important; border-left: 2px solid #000 !important; background: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="drawer-scrim" id="scrim" onclick="closeDrawer()"></div>
+
+  <div class="shell">
+    <aside class="sidebar" id="sidebar">
+      <div class="sb-head">
+        <div class="sb-brand">數A 紅筆手札</div>
+        <div class="sb-sub">學測總複習・雌小鬼破防版</div>
+      </div>
+      <nav class="sb-nav" id="sb-nav"></nav>
+      <div class="sb-status">
+        <div class="st-row">
+          <span>紅筆主導權</span>
+          <span class="st-badge" id="st-badge">囂張嘲諷中</span>
+        </div>
+        <p class="st-quote" id="st-quote">「雜魚♡ 連基礎公式都要靠我紅筆畫線，學測真的沒問題嗎？」</p>
+      </div>
+    </aside>
+
+    <div class="main">
+      <header class="topbar">
+        <div class="tb-left">
+          <button class="btn menu-btn" onclick="openDrawer()">目錄</button>
+          <span class="tb-crumb" id="tb-crumb">CH 01 數與式</span>
+        </div>
+        <div class="tb-right">
+          <button class="btn" onclick="openSearch()">搜尋 <span class="kbd hide-sm">Ctrl K</span></button>
+          <button class="btn hide-sm" onclick="openTwinModal()">↔ 2D/3D 對照</button>
+          <button class="btn" id="btn-sfx" onclick="toggleSfx()" title="極輕微紙筆音效">🔇 音效</button>
+          <button class="btn" id="btn-theme" onclick="toggleTheme()">白紙</button>
+          <button class="btn hide-sm" onclick="openPrint()">列印</button>
+        </div>
+      </header>
+
+      <main class="page" id="page"></main>
+    </div>
+  </div>
+
+  <!-- Mobile Bottom Thumb Bar (No Red Film!) -->
+  <nav class="mob-bar">
+    <button onclick="openDrawer()"><span>☰</span>目錄</button>
+    <button onclick="openSearch()"><span>⌕</span>快搜</button>
+    <button id="mob-tf" onclick="openTFView()"><span>⚡</span>是非快篩</button>
+    <button onclick="openTwinModal()"><span>↔</span>2D/3D</button>
+    <button onclick="nextChapterMobile()"><span>→</span>下一章</button>
+  </nav>
+
+  <!-- Margin Whisper Toast -->
+  <div class="whisper" id="whisper"></div>
+
+  <!-- Search Modal -->
+  <div class="modal-bg" id="search-modal" onclick="if(event.target===this)closeSearch()">
+    <div class="modal">
+      <div class="modal-top">
+        <input class="search-inp" id="search-inp" placeholder="搜尋公式、例題、雙胞胎對照（例：正四面體、阿波羅尼斯、鏡射）..." oninput="renderSearch()" />
+        <button class="btn" onclick="closeSearch()">ESC</button>
+      </div>
+      <div class="search-list" id="search-list"></div>
+    </div>
+  </div>
+
+  <!-- 2D / 3D Twin Formulas Modal -->
+  <div class="modal-bg" id="twin-modal" onclick="if(event.target===this)closeTwinModal()">
+    <div class="modal wide">
+      <div class="modal-top">
+        <strong style="font-size:0.92rem;">↔ 2D 平面 vs 3D 空間・雙胞胎公式並排對照</strong>
+        <button class="btn" onclick="closeTwinModal()">ESC</button>
+      </div>
+      <div class="modal-body" id="twin-body"></div>
+    </div>
+  </div>
+
+  <!-- Print Modal -->
+  <div class="modal-bg" id="print-modal" onclick="if(event.target===this)closePrint()">
+    <div class="modal">
+      <div class="modal-top">
+        <strong style="font-size:0.9rem;">列印考前小抄（白底黑字乾淨排版）</strong>
+        <button class="btn" onclick="closePrint()">關閉</button>
+      </div>
+      <div class="modal-body" style="display:flex;flex-direction:column;gap:8px;">
+        <button class="btn" style="height:36px;justify-content:flex-start;" onclick="doPrint('current')">列印目前章節</button>
+        <button class="btn" style="height:36px;justify-content:flex-start;" onclick="doPrint('all')">列印全部十一章</button>
+        <button class="btn" style="height:36px;justify-content:flex-start;" onclick="doPrint('starred')">只列印星號標記（目前 <span id="p-star-cnt">0</span> 節）</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="print-sheet"></div>
+
+  <script>
+    // ================= PURE HTML/CSS MATH HELPERS =================
+    const F = (n, d) => `<span class="frac"><span class="num">${n}</span><span class="den">${d}</span></span>`;
+    const SQ = x => `<span class="sqrt"><span>${x}</span></span>`;
+    const V = x => `<span class="vec">${x}</span>`;
+    const OV = x => `<span class="overline">${x}</span>`;
+    const M2 = (a,b,c,d) => `<span class="mat c2"><span>${a}</span><span>${b}</span><span>${c}</span><span>${d}</span></span>`;
+    const D2 = (a,b,c,d) => `<span class="det c2"><span>${a}</span><span>${b}</span><span>${c}</span><span>${d}</span></span>`;
+    const D3 = (a,b,c,d,e,f,g,h,i) => `<span class="det c3"><span>${a}</span><span>${b}</span><span>${c}</span><span>${d}</span><span>${e}</span><span>${f}</span><span>${g}</span><span>${h}</span><span>${i}</span></span>`;
+    const SYS = rows => `<span class="sys"><span>${rows.map(r => `<span>${r}</span>`).join("")}</span></span>`;
+
+    // ================= STATE & PERSISTENCE (INITIALIZED FIRST) =================
+    const STORE_KEY = "mathA_redpen_break_v2";
+    let state = {
+      view: "ch", ch: 0, theme: "dark", sfx: false,
+      stars: [], ans: {}, wrong: [], wrongCnt: {},
+      ex: {}, labsDone: [], perfectChs: [],
+      tfWrong: [], breakPts: 0, hadWeak: false
+    };
+    try { const s = JSON.parse(localStorage.getItem(STORE_KEY)); if (s) state = { ...state, ...s }; } catch (e) {}
+    const save = () => { try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); } catch (e) {} };
+
+    // ================= WEB AUDIO PAPER/PEN SFX (MUTED BY DEFAULT) =================
+    let audioCtx = null;
+    function playSfx(type) {
+      if (!state.sfx) return;
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        if (audioCtx.state === "suspended") audioCtx.resume();
+        const now = audioCtx.currentTime;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        if (type === "tick") {
+          osc.type = "triangle";
+          osc.frequency.setValueAtTime(660, now);
+          osc.frequency.exponentialRampToValueAtTime(990, now + 0.08);
+          gain.gain.setValueAtTime(0.055, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.11);
+          osc.start(now); osc.stop(now + 0.12);
+        } else if (type === "cross") {
+          osc.type = "sawtooth";
+          osc.frequency.setValueAtTime(220, now);
+          osc.frequency.exponentialRampToValueAtTime(140, now + 0.11);
+          gain.gain.setValueAtTime(0.045, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.13);
+          osc.start(now); osc.stop(now + 0.14);
+        } else if (type === "break") {
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(520, now);
+          osc.frequency.exponentialRampToValueAtTime(880, now + 0.16);
+          gain.gain.setValueAtTime(0.06, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.19);
+          osc.start(now); osc.stop(now + 0.2);
+        } else {
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(360, now);
+          osc.frequency.exponentialRampToValueAtTime(260, now + 0.045);
+          gain.gain.setValueAtTime(0.03, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.05);
+          osc.start(now); osc.stop(now + 0.055);
+        }
+      } catch (e) {}
+    }
+
+    function applySfxBtn() {
+      const btn = document.getElementById("btn-sfx");
+      if (!btn) return;
+      btn.textContent = state.sfx ? "🔊 音效" : "🔇 音效";
+      btn.classList.toggle("mint-on", !!state.sfx);
+    }
+
+    function toggleSfx() {
+      state.sfx = !state.sfx;
+      save();
+      applySfxBtn();
+      if (state.sfx) playSfx("tick");
+    }
+
+    let whisperTimer = null;
+    function whisper(msg, isBreak = false) {
+      const el = document.getElementById("whisper");
+      if (!el) return;
+      el.textContent = msg;
+      el.classList.toggle("break", !!isBreak);
+      el.classList.add("show");
+      if (whisperTimer) clearTimeout(whisperTimer);
+      whisperTimer = setTimeout(() => el.classList.remove("show"), 3600);
+    }
+
+    function getBreakStage() {
+      const pts = state.breakPts || 0;
+      return pts >= 15 ? 2 : pts >= 6 ? 1 : 0;
+    }
+
+    function stageReply(kind, base = "") {
+      const st = getBreakStage();
+      if (kind === "chIntro") {
+        if (st === 0) return base;
+        if (st === 1) return `${base}（……雖然你剛才運氣不錯，這章可沒那麼好混喔！）`;
+        return `……少得意忘形了！就算你前面刷得很順，這章也給我仔細看完啦，哼！`;
+      }
+      if (kind === "quizOk") {
+        if (st === 0) return `✓ ${base}`;
+        if (st === 1) return `✓ 唔、算你答對了……（${base}）`;
+        return `✓ 哼！又對了是怎樣，才不是你變強啦……（${base}）`;
+      }
+      if (kind === "quizBad") {
+        if (st === 0) return `✕ ${base}`;
+        if (st === 1) return `✕ 哈！總算抓到你露出破綻了吧♡ ${base}`;
+        return `✕ 抓、抓到了！我就知道你剛才都在裝強！${base}`;
+      }
+      if (kind === "exOk") {
+        if (st === 0) return "居然沒掉進陷阱……算、算你這次眼睛有睜開！";
+        if (st === 1) return "唔……連這種轉折點都看穿，你該不會偷偷練過？";
+        return "好、好啦你很厲害行了吧！下一題不准再秒殺了啦……";
+      }
+      if (kind === "exPeek") {
+        if (st === 0) return "直接偷看解答？難怪考前都在抱佛腳♡";
+        if (st === 1) return "哼，我就知道你剛才都是運氣好，還是忍不住偷看了吧♡";
+        return "偷看詳解？！哈……呼，害我以為你真的無敵了呢……";
+      }
+      if (kind === "labPass") {
+        if (st === 0) return "唔……手這麼穩幹嘛，剛好滑到而已吧！";
+        if (st === 1) return "又一次就拉準！？你眼睛裝了游標卡尺嗎……";
+        return "夠、夠了啦！全部都被你拉出來，我紅筆都沒地方批了啦……";
+      }
+      if (kind === "labFail") {
+        if (st === 0) return "歪掉了啦雜魚♡ 連滑桿都拉不準，看清楚目標條件！";
+        if (st === 1) return "呼……太好了，還是會拉歪嘛！看清楚條件再調啦♡";
+        return "對、對嘛！偶爾也要歪一下才合理，不然我超沒面子的……";
+      }
+      if (kind === "tfOk") {
+        if (st === 0) return `✓ ${base}`;
+        if (st === 1) return `✓ 反應還滿快的嘛……${base}`;
+        return `✓ 又秒答……你這傢伙是怪物嗎！（${base}）`;
+      }
+      if (kind === "tfBad") {
+        if (st === 0) return `✕ ${base}`;
+        if (st === 1) return `✕ 哈！抓到你手滑了吧♡ ${base}`;
+        return `✕ 終於錯一題了……太好了！${base}`;
+      }
+      return base;
+    }
+
+    function renderStatus() {
+      const badge = document.getElementById("st-badge");
+      const quote = document.getElementById("st-quote");
+      if (!badge || !quote) return;
+      const pts = state.breakPts || 0;
+      const st = getBreakStage();
+      badge.className = "st-badge";
+      quote.className = "st-quote";
+      if (st === 2) {
+        badge.classList.add("broken");
+        quote.classList.add("broken");
+        badge.textContent = `破防嘴硬中 (${pts})`;
+        quote.textContent = "「吵、吵死了！才不是你變強，是這份題庫出太簡單才讓你刷過的啦……哼！」";
+      } else if (st === 1) {
+        badge.classList.add("shaken");
+        badge.textContent = `有點動搖… (${pts})`;
+        quote.textContent = "「唔……運氣不錯嘛，剛好都會這幾題？下次一定抓到你漏算！」";
+      } else {
+        badge.textContent = `囂張嘲諷中 (${pts})`;
+        quote.textContent = "「雜魚♡ 連基礎公式都要靠我紅筆畫線，學測真的沒問題嗎？」";
+      }
+    }
+
+    function addBreak(pts, msg) {
+      const prevSt = getBreakStage();
+      state.breakPts = (state.breakPts || 0) + pts;
+      const nextSt = getBreakStage();
+      save();
+      renderStatus();
+      playSfx("break");
+      if (nextSt > prevSt) {
+        const trans = nextSt === 2
+          ? "吵、吵死了！紅筆主導權才沒有讓給你……好啦好啦算你有點實力行了吧！哼！"
+          : "唔……等一下，你怎麼一直答對？我、我只是剛才放水而已啦！";
+        whisper(trans, true);
+        const introEl = document.getElementById("ch-intro-note");
+        if (introEl && state.view === "ch") {
+          introEl.innerHTML = `<strong>💬 紅筆前言：</strong>${stageReply("chIntro", CHAPTERS[state.ch].intro)}`;
+        }
+      } else if (msg) {
+        whisper(msg, true);
+      }
+    }
+
+    // ================= 2D / 3D TWIN FORMULAS =================
+    const TWINS = [
+      {
+        title: "① 兩點距離與分點公式",
+        d2: `AB = ${SQ("(x₁−x₂)²+(y₁−y₂)²")}<br/>分點 P = ${F("mB + nA", "m + n")}（AP:PB = m:n）`,
+        d3: `AB = ${SQ("(x₁−x₂)²+(y₁−y₂)²+(z₁−z₂)²")}<br/>分點 P 坐標與向量形式完全相同，多一個 z 分量。`,
+        note: "分點比例「交叉相乘」別配反，近的乘遠的，這都能背錯也太可憐了吧♡"
+      },
+      {
+        title: "② 截距式與圍成面積／四面體體積",
+        d2: `直線：${F("x", "a")} + ${F("y", "b")} = 1（過 (a,0),(0,b)）<br/>與坐標軸圍成三角形面積 = ${F("|ab|", "2")}`,
+        d3: `平面：${F("x", "p")} + ${F("y", "q")} + ${F("z", "r")} = 1<br/>與三坐標面圍成四面體體積 = ${F("|pqr|", "6")}`,
+        note: "2D 除以 2! = 2，3D 除以 3! = 6；而且截距有正負，別再把它當距離亂取正數了！"
+      },
+      {
+        title: "③ 點到直線距 vs 點到平面距",
+        d2: `點 (p,q) 到 ax+by=c：<br/>d = ${F("|ap + bq − c|", SQ("a² + b²"))}`,
+        d3: `點 K(p,q,r) 到 ax+by+cz=d：<br/>d = ${F("|ap + bq + cr − d|", SQ("a² + b² + c²"))}`,
+        note: "常數項移到同一邊再開絕對值！忘記變號算錯距離的雜魚每年都有一打♡"
+      },
+      {
+        title: "④ 兩平行線距 vs 兩平行面距",
+        d2: `ax+by=c₁ 與 ax+by=c₂：<br/>d = ${F("|c₁ − c₂|", SQ("a² + b²"))}`,
+        d3: `ax+by+cz=d₁ 與 ax+by+cz=d₂：<br/>d = ${F("|d₁ − d₂|", SQ("a² + b² + c²"))}`,
+        note: "使用前一定要先把 x, y(, z) 的係數化到完全一樣！係數沒統一就直接相減會死得很難看。"
+      },
+      {
+        title: "⑤ 兩線夾角 vs 兩面夾角",
+        d2: `cosθ = ± ${F(`${V("n₁")}·${V("n₂")}`, `|${V("n₁")}||${V("n₂")}|`)} 或 tanθ = ± ${F("m₁−m₂", "1+m₁m₂")}`,
+        d3: `cosθ = ± ${F(`${V("n₁")}·${V("n₂")}`, `|${V("n₁")}||${V("n₂")}|`)}（銳角取正、鈍角取負）`,
+        note: "兩條線或兩個面相交都會有銳角和鈍角，沒看題目要哪一個就直接寫正號，被扣分活該♡"
+      },
+      {
+        title: "⑥ 向量面積與正射影",
+        d2: `平行四邊形面積 = |${D2("x₁", "y₁", "x₂", "y₂")}| = ${SQ(`|${V("a")}|²|${V("b")}|²−(${V("a")}·${V("b")})²`)}<br/>正射影 = ${F(`${V("a")}·${V("b")}`, `|${V("b")}|²`)}${V("b")}`,
+        d3: `平行四邊形面積 = |${V("a")}×${V("b")}| = |${V("a")}||${V("b")}|sinθ<br/>三角形面積再乘 ${F("1", "2")}；正射影公式與 2D 完全相同。`,
+        note: "外積只在 3D 有定義，且交換順序要加負號：a×b = −(b×a)，搞混的人自己去罰抄。"
+      },
+      {
+        title: "⑦ 行列式幾何：2D 面積 vs 3D 平行六面體體積",
+        d2: `兩向量張成平行四邊形面積 = |det(${V("a")},${V("b")})|<br/>三角形面積 = ${F("1", "2")}|det|；共線 ⇔ det = 0`,
+        d3: `三向量張成平行六面體體積 = |(${V("a")}×${V("b")})·${V("c")}| = |det(${V("a")},${V("b")},${V("c")})|<br/>四面體體積 = ${F("1", "6")}|det|；三向量共面 ⇔ det = 0`,
+        note: "2D 除以 2! = 2 得三角形，3D 除以 3! = 6 得四面體！忘記除以 6 的直接變六倍大喔♡"
+      }
+    ];
+
+    function openTwinModal(focusIdx) {
+      const body = document.getElementById("twin-body");
+      body.innerHTML = TWINS.map((t, i) => `
+        <div class="twin-card" id="twin-${i}" style="${focusIdx === i ? 'border-color:var(--crimson);' : ''}">
+          <div class="twin-head">${t.title}</div>
+          <div class="twin-grid">
+            <div class="twin-col"><div class="twin-tag">2D 平面</div>${t.d2}</div>
+            <div class="twin-col"><div class="twin-tag">3D 空間</div>${t.d3}</div>
+          </div>
+          <div class="twin-note">💬 ${t.note}</div>
+        </div>`).join("");
+      document.getElementById("twin-modal").classList.add("open");
+      if (focusIdx !== undefined) {
+        const el = document.getElementById(`twin-${focusIdx}`);
+        if (el) el.scrollIntoView({ behavior: "smooth", block: "center" });
+      }
+    }
+    function closeTwinModal() { document.getElementById("twin-modal").classList.remove("open"); }
+
+    // ================= TURNING-POINT WORKED EXAMPLES =================
+    const EXAMPLES = {
+      ex1_1: {
+        q: "例① 實數與無理數的陷阱",
+        setup: `已知 <span class="m">a, b ∈ ℝ</span> 且 <span class="m">a + b√2 = 3 + 3√2</span>，是否必有 <span class="m">a = 3, b = 3</span>？`,
+        turn: "關鍵轉折：這題條件給的是「實數 ℝ」而不是「有理數 ℚ」，結論成立嗎？",
+        opts: ["成立，直接比較係數", "不成立，a, b 可以自己藏 √2"],
+        ans: 1,
+        roast: "又沒看清楚 a, b ∈ ℝ！無理數也是實數，當然可以亂湊反例啊雜魚♡",
+        sol: `<strong>不成立！</strong>因為 <span class="m">a, b ∈ ℝ</span> 包含無理數，例如取 <span class="m">a = 3 + √2, b = 2</span>（或 <span class="m">a = 3 − √2, b = 4</span>）都滿足等式。必須題目限定 <span class="m">a, b ∈ ℚ</span> 才能直接比較有理／無理係數。`
+      },
+      ex1_2: {
+        q: "例② 高次分式先約分再代入",
+        setup: `已知 <span class="m">a, b ∈ ℚ</span> 且 <span class="m">x = √2 − 1</span>，若 ${F("x³ − 8", "x − 2")} + ${F("2x² − 8", "x + 2")} = a + b√2，求 (a, b)。`,
+        turn: "關鍵轉折：看到分子的 8 = 2³ 與 2x²−8 = 2(x²−4)，第一步要怎麼做？",
+        opts: ["直接把 x = √2−1 硬代進去爆開", "先用立方差與平方差因式分解約分"],
+        ans: 1,
+        roast: "直接炸開算到天亮還算錯吧？看到數字是某數次方先約分啦♡",
+        sol: `先分解約分：<span class="m">(x²+2x+4) + 2(x−2) = x² + 4x</span>。再代入 <span class="m">x = √2 − 1</span> 得 <span class="m">(2−2√2+1) + (4√2−4) = −1 + 2√2</span> ⇒ <strong>a = −1, b = 2</strong>。`
+      },
+      ex1_5: {
+        q: "例⑤ 雙重根號拆整數與小數部分",
+        setup: `設 <span class="m">${SQ(`16 + ${SQ("252")}`)}</span> 的整數部分為 a、小數部分為 b，求 <span class="m">2a + b − ${F("3", "b")}</span>。`,
+        turn: "關鍵轉折：化簡 √(16+√252) = √(16+2√63) = 3+√7 後，整數部分 a 是多少？",
+        opts: ["a = 5（因 2 < √7 < 3）", "a = 6（因 √7 ≈ 3）"],
+        ans: 0,
+        roast: "連 √4 = 2 < √7 < √9 = 3 都會估錯？3 + 2.6... 整數部分是 5 啦♡",
+        sol: `<span class="m">${SQ("7+9+2√63")} = 3 + √7 ≈ 5.64</span> ⇒ <strong>a = 5</strong>，<strong>b = (3+√7)−5 = √7 − 2</strong>。有理化 <span class="m">${F("3", "√7−2")} = √7 + 2</span>，故原式 = <span class="m">10 + (√7−2) − (√7+2) = <strong>6</strong></span>。`
+      },
+      ex1_8: {
+        q: "例⑧ 絕對值不等式反推係數",
+        setup: `已知 <span class="m">|ax + 1| ≥ b</span> 的解為 <span class="m">x ≥ 3</span> 或 <span class="m">x ≤ −2</span>，求 (a, b)。`,
+        turn: "關鍵轉折：先把解改寫成「到中點的距離」，3 與 −2 的中點與半距分別是多少？",
+        opts: ["中點 1/2、半距 5/2 ⇒ |2x − 1| ≥ 5，再變號配常數 +1", "中點 1、半距 2 ⇒ |x − 1| ≥ 2"],
+        ans: 0,
+        roast: "(3 + (−2)) / 2 = 1/2 啦！而且題目裡面是 +1 不是 −1，記得把裡頭乘 −1！",
+        sol: `中點 = ${F("3+(−2)", "2")} = ${F("1", "2")}，半距 = ${F("5", "2")} ⇒ <span class="m">|x − 1/2| ≥ 5/2 ⇒ |2x − 1| ≥ 5</span>。因 <span class="m">|2x−1| = |−2x+1|</span>，對照 <span class="m">|ax+1| ≥ b</span> 得 <strong>a = −2, b = 5</strong>（若題目原本是 |ax−1|≥b 則 a=2, b=5，看清正負號！）。`
+      },
+      ex1_9: {
+        q: "例⑨ 根式配平方轉絕對值（0 < x < 1）",
+        setup: `已知 <span class="m">0 &lt; x &lt; 1</span> 且 <span class="m">${SQ(`x²+${F("1","x²")}+2`)} + ${SQ(`x²+${F("1","x²")}−2`)} = 4</span>，求 x。`,
+        turn: "關鍵轉折：化為 |x + 1/x| + |x − 1/x| = 4 後，因為 0 < x < 1，第二項 |x − 1/x| 去絕對值要怎麼寫？",
+        opts: ["x − 1/x（直接去絕對值）", "1/x − x（因為 0 < x < 1 ⇒ 1/x > x，要變號！）"],
+        ans: 1,
+        roast: "√(A²) = |A| 不是 A！0 < x < 1 時 1/x 比 x 大，不反過來寫會算出 2x=4 ⇒ x=2 矛盾喔♡",
+        sol: `因 <span class="m">0 &lt; x &lt; 1 ⇒ ${F("1","x")} &gt; 1 &gt; x</span>，故 <span class="m">(x + ${F("1","x")}) + (${F("1","x")} − x) = 4 ⇒ ${F("2","x")} = 4 ⇒ <strong>x = ${F("1","2")}</strong></span>。`
+      },
+      ex2_1: {
+        q: "例① 指數律配方法求值",
+        setup: `(1) 若 <span class="m">2ˣ = 3</span>，求 <span class="m">8ˣ + (1/4)⁻ˣ⁻¹</span>；(2) 若 <span class="m">2ˣ + 2⁻ˣ = 3</span>，求 <span class="m">4ˣ + 4⁻ˣ</span>。`,
+        turn: "關鍵轉折：(2) 把 (2ˣ + 2⁻ˣ)² 展開後，中間項 2·2ˣ·2⁻ˣ 等於多少？",
+        opts: ["等於 2（所以 4ˣ + 4⁻ˣ = 3² − 2 = 7）", "等於 1（所以 4ˣ + 4⁻ˣ = 3² − 1 = 8）"],
+        ans: 0,
+        roast: "(a+b)² = a² + 2ab + b²，那個 2 是被你吃掉了喔？2ˣ·2⁻ˣ = 1，乘以 2 就是 2 啦♡",
+        sol: `(1) <span class="m">(2ˣ)³ + 4ˣ⁺¹ = 27 + 9·4 = <strong>63</strong></span>（若題目為 <span class="m">(1/4)⁻ˣ</span> 則為 27+9=36）。(2) <span class="m">(2ˣ+2⁻ˣ)² − 2 = 9 − 2 = <strong>7</strong></span>。`
+      },
+      ex2_6: {
+        q: "例⑥ 看到指數求和求最小值 → 算幾不等式",
+        setup: `已知 <span class="m">a, b ∈ ℝ</span> 且 <span class="m">a − 3b + 6 = 0</span>，求 <span class="m">2ᵃ + ${F("1", "8ᵇ")}</span> 的最小值。`,
+        turn: "關鍵轉折：把 1/8ᵇ 改寫成 2⁻³ᵇ 後，兩項相乘 2ᵃ · 2⁻³ᵇ 等於多少？",
+        opts: ["2ᵃ⁻³ᵇ = 2⁻⁶（開根號得 2⁻³，乘 2 得最小值 1/4）", "2ᵃ⁺³ᵇ = 2⁶（開根號得 2³）"],
+        ans: 0,
+        roast: "a − 3b + 6 = 0 移項是 a − 3b = −6！正負號移錯整題直接爆掉♡",
+        sol: `由算幾不等式：<span class="m">${F("2ᵃ + 2⁻³ᵇ", "2")} ≥ ${SQ("2ᵃ⁻³ᵇ")} = ${SQ("2⁻⁶")} = 2⁻³</span> ⇒ <span class="m">2ᵃ + 2⁻³ᵇ ≥ 2·2⁻³ = 2⁻² = <strong>${F("1","4")}</strong></span>。`
+      },
+      ex2_10: {
+        q: "例⑩ 負對數拆首尾數反推真數",
+        setup: `已知 <span class="m">log 3 ≈ 0.4771</span>，若 <span class="m">log x = −3.5229</span>，求 x。`,
+        turn: "關鍵轉折：尾數必須在 [0, 1) 之間，−3.5229 要怎麼拆成「首數 + 尾數」？",
+        opts: ["−3 + (−0.5229)", "−4 + 0.4771（向整數借 1 讓尾數變正！）"],
+        ans: 1,
+        roast: "尾數不能是負的啦雜魚♡ −3.5229 = −4 + 0.4771，借 1 都忘記是要寫小數點後第幾位？",
+        sol: `<span class="m">log x = −4 + 0.4771 = log 10⁻⁴ + log 3 = log(3×10⁻⁴)</span> ⇒ <strong>x = 0.0003</strong>。`
+      },
+      ex4_1: {
+        q: "圓例①＆② 直線交圓兩點、直角三角形外接圓",
+        setup: `① <span class="m">L: y=mx−3</span> 與 <span class="m">C: (x−2)²+(y−3)²=20</span> 交 2 點求 m 範圍；② 直角 <span class="m">∠A</span>，A(2a,2), B(−4,a), C(2a+2,2) 求外接圓。`,
+        turn: "關鍵轉折：① 由點線距 < r 得 (2m−6)² < 20(m²+1)，整理成 2m²+3m−2 > 0 後，因式分解是？",
+        opts: ["(2m − 1)(m + 2) > 0 ⇒ m < −2 或 m > 1/2", "(2m + 1)(m − 2) > 0 ⇒ m < −1/2 或 m > 2"],
+        ans: 0,
+        roast: "十字交乘驗算一下中間項好嗎？+4m − m = +3m，才是 (m+2)(2m−1) 啦♡",
+        sol: `① <span class="m">${F("|2m−6|", SQ("m²+1"))} &lt; 2√5 ⇒ −16m²−24m+16 &lt; 0 ⇒ 2m²+3m−2 &gt; 0 ⇒ (m+2)(2m−1) &gt; 0</span> ⇒ <strong>m &lt; −2 或 m &gt; 1/2</strong>。<br/>② 直角 <span class="m">∠A</span> 且 A, C 縱坐標皆為 2 ⇒ AB 鉛直 ⇒ <span class="m">2a = −4 ⇒ a = −2</span>，斜邊 BC 中點為圓心 <span class="m">(−3,0)</span>、半徑 <span class="m">√5</span> ⇒ <strong>(x+3)² + y² = 5</strong>。`
+      },
+      ex4_3: {
+        q: "圓例③ 拱橋柱高 ＆ 直線方程式 4 大經典題",
+        setup: `拱橋寬 AB=30m、拱高 CD=5m，求距中點 7m 處柱高 PQ；以及直線截距差、水平線面積、不等式區域、原點投影點。`,
+        turn: "關鍵轉折：拱橋問題設圓半徑為 r，利用半弦 15 與圓心到弦距 (r−5) 列畢氏定理，算出 r = ？",
+        opts: ["r = 25（15² + (r−5)² = r² ⇒ 250 = 10r）", "r = 20"],
+        ans: 0,
+        roast: "15² + r² − 10r + 25 = r² ⇒ 250 = 10r ⇒ r = 25！算完 r 再用 7-24-25 畢氏數啦♡",
+        sol: `拱橋：r=25 ⇒ 距中點 7m 處圓心高 <span class="m">${SQ("25²−7²")} = 24</span>，扣掉圓心到弦距 <span class="m">25−5=20</span> ⇒ <strong>PQ = 4 m</strong>。<br/>直線速記：① 平行斜率 −11/2，x 截距多 6 ⇒ y 截距多 <strong>33</strong>；② 斜率 2 與 −1 截水平線長 15 ⇒ 設高 2k 得 3k=15 ⇒ 面積 <strong>75</strong>；③ <span class="m">4x−y≤7, 3x−4y≥−11, y≥1</span> 圍成面積 <strong>26/3</strong>；④ 原點投影到 L 為 (3,4) ⇒ <span class="m">L: 3x+4y=25</span>，與軸圍成面積 <strong>625/24</strong>。`
+      },
+      ex6_1: {
+        q: "三角測量實戰：船隻救援（餘弦）＆ 方位角測距（正弦）",
+        setup: `① 兩船距原點分別 11、15 km，夾角 <span class="m">90°+θ</span> 且 <span class="m">sinθ = 1/3</span>，求距離 d（航速 10 km/hr 需多久？）；② AB=1000m，B 在 A 東 20°北、C 在 B 西 20°北、A 在 C 西 80°南，求 AC。`,
+        turn: "關鍵轉折：① 套餘弦定理需要 cos(90°+θ)，用奇變偶不變＋象限正負轉換後等於？",
+        opts: ["+sinθ = +1/3", "−sinθ = −1/3（第二象限 cos 為負！）"],
+        ans: 1,
+        roast: "90°+θ 在第二象限，cos 是負的！忘記負號會把船算到開去撞礁喔♡",
+        sol: `① <span class="m">d² = 11²+15²−2(11)(15)(−1/3) = 121+225+110 = 456 ⇒ d = √456 ≈ 21.35</span>，時間 <span class="m">${F("21.35","10")}×60 ≈ <strong>128 分鐘</strong></span>。<br/>② 畫方位角得 <span class="m">∠B=40°, ∠A=60°, ∠C=80°</span>，由正弦定理 <span class="m">${F("1000","sin80°")} = ${F("x","sin40°")}</span> ⇒ <strong>x ≈ 653 m</strong>。`
+      },
+      ex3_1: {
+        q: "例① 假設餘式神招（高次除式）",
+        setup: `多項式 <span class="m">f(x)</span> 除以 <span class="m">(2x²+x+3)</span> 餘 <span class="m">2x+5</span>，除以 <span class="m">(x+2)</span> 餘 <span class="m">14</span>，求 <span class="m">f(x)</span> 除以 <span class="m">(x+2)(2x²+x+3)</span> 的餘式。`,
+        turn: "關鍵轉折：除式是三次式，餘式至多二次，直接設 ax²+bx+c 有三個未知數解不完，怎麼設才剩一個未知數？",
+        opts: ["設餘式為 a(2x²+x+3) + (2x+5)，再代入 x = −2", "設餘式為 a(x+2) + 14，再代入 x = 0"],
+        ans: 0,
+        roast: "抓「最高次已知餘式」當骨架啦！設 a(2x²+x+3)+(2x+5) 才能同時滿足兩個條件♡",
+        sol: `設餘式 <span class="m">R(x) = a(2x²+x+3) + (2x+5)</span>。由 <span class="m">f(−2) = 14</span> 代入得 <span class="m">a(8−2+3) + (−4+5) = 14 ⇒ 9a + 1 = 14 ⇒ a = ${F("13","9")}</span>（展開整理即得餘式）。`
+      },
+      ex3_2: {
+        q: "例② 三次函數配立方與高次不等式重根陷阱",
+        setup: `(1) 求 <span class="m">f(x) = x³ − 3x² + 2</span> 的對稱中心；(2) 解不等式 <span class="m">(x−2)(x+1)² ≥ 0</span>。`,
+        turn: "關鍵轉折：(2) 標出根 x = −1（二重根）與 x = 2 後，不等式的解會不會包含孤立點 x = −1？",
+        opts: ["會！解為 x ≥ 2 或 x = −1（偶次重根碰到 0 要撿回來！）", "不會，只取 x ≥ 2 就好"],
+        ans: 0,
+        roast: "偶次重根彈回去，但在 x = −1 剛好等於 0！題目是「≥ 0」漏掉孤立點直接扣光♡",
+        sol: `(1) <span class="m">h = −${F("−3","3")} = 1</span>，<span class="m">q = f(1) = 0</span> ⇒ 對稱中心 <strong>(1, 0)</strong>。<br/>(2) <span class="m">(x+1)² ≥ 0</span> 恆非負，故 <span class="m">x ≥ 2</span> 或剛好使左式為 0 的 <strong>x = −1</strong>。`
+      },
+      ex3_3: {
+        q: "例③ 局部一次近似（泰勒展開）與勘根判讀",
+        setup: `已知 <span class="m">f(x) = 2(x−1)³ − 5(x−1)² + 3(x−1) + 4</span>，求 <span class="m">f(x)</span> 在 <span class="m">x = 1</span> 附近的一次近似直線方程式。`,
+        turn: "關鍵轉折：在 x ≈ 1 附近時，(x−1)² 與 (x−1)³ 極小可忽略，留下的直線是哪兩項？",
+        opts: ["y = 3(x − 1) + 4（保留一次項與常數項！）", "y = 2(x − 1) + 4（拿首項係數當斜率）"],
+        ans: 0,
+        roast: "局部一次近似就是砍掉二次以上的高次項！一次項係數 3 才是切線斜率啦♡",
+        sol: `當 <span class="m">x → 1</span> 時 <span class="m">(x−1)², (x−1)³ → 0</span>，直接保留一次項與常數項得 <strong>y = 3(x − 1) + 4 = 3x + 1</strong>（且由此可直接估算 <span class="m">f(1.01) ≈ 4.03</span>）。`
+      },
+      ex4_4: {
+        q: "例④ 圓參數式求極值與切線段長",
+        setup: `已知圓 <span class="m">C: (x−1)² + (y+2)² = 25</span>，(1) 求圓上動點 <span class="m">(x,y)</span> 使 <span class="m">3x + 4y</span> 之最大值；(2) 求圓外點 <span class="m">P(7, 6)</span> 到圓的切線段長。`,
+        turn: "關鍵轉折：(1) 設圓參數式 x = 1+5cosθ, y = −2+5sinθ 代入 3x+4y 後，得到 −5 + 15cosθ + 20sinθ，其最大值為？",
+        opts: ["−5 + √(15²+20²) = −5 + 25 = 20", "−5 + 15 + 20 = 30"],
+        ans: 0,
+        roast: "cosθ 和 sinθ 不可能同時等於 1！用正餘弦疊合 √(15²+20²) = 25，最大是 −5 + 25 = 20♡",
+        sol: `(1) <span class="m">3(1+5cosθ)+4(−2+5sinθ) = −5 + 15cosθ+20sinθ ≤ −5 + ${SQ("15²+20²")} = <strong>20</strong></span>。<br/>(2) 切線段長直接代圓方程式開根號：<span class="m">${SQ("(7−1)²+(6+2)²−25")} = ${SQ("36+64−25")} = ${SQ("75")} = <strong>5√3</strong></span>。`
+      },
+      ex5_1: {
+        q: "例① 一維資料平移伸縮與標準化",
+        setup: `某班數學成績平均 <span class="m">μ = 60</span>、標準差 <span class="m">σ = 8</span>。若將每人分數改記為 <span class="m">y = −3x + 200</span>，求新平均數與新標準差。`,
+        turn: "關鍵轉折：新標準差 σ_y 受到乘以 −3 與加 200 的影響，結果是？",
+        opts: ["−3 × 8 = −24（平移不變）", "|−3| × 8 = 24（標準差永遠非負、平移不變！）"],
+        ans: 1,
+        roast: "標準差寫負數是想被老師請喝茶喔？乘 m 倍標準差是變 |m| 倍、變異數變 m² 倍♡",
+        sol: `新平均 <span class="m">μ_y = −3(60) + 200 = <strong>20</strong></span>；新標準差 <span class="m">σ_y = |−3| × 8 = <strong>24</strong></span>；新變異數 <span class="m">σ_y² = 576</span>。`
+      },
+      ex5_2: {
+        q: "例② 二維迴歸直線斜率與必過定點",
+        setup: `已知二維資料 <span class="m">μₓ=10, μᵧ=20, σₓ=2, σᵧ=5, r=0.8</span>，求 y 對 x 的迴歸直線方程式。`,
+        turn: "關鍵轉折：迴歸直線斜率 m = r·(σᵧ/σₓ) 還是 r·(σₓ/σᵧ)？",
+        opts: ["m = r · (σᵧ / σₓ) = 0.8 × (5/2) = 2", "m = r · (σₓ / σᵧ) = 0.8 × (2/5) = 0.32"],
+        ans: 0,
+        roast: "斜率本來就是 Δy / Δx，分子當然是 σᵧ 啊雜魚♡ 記口訣「y 在上、x 在下」！",
+        sol: `斜率 <span class="m">m = 0.8 × ${F("5","2")} = 2</span>，且必過 <span class="m">(10, 20)</span> ⇒ <span class="m">y − 20 = 2(x − 10)</span> ⇒ <strong>y = 2x</strong>。`
+      },
+      ex7_1: {
+        q: "例① 外心內積速殺（不求坐標！）",
+        setup: `已知 <span class="m">△ABC</span> 中 <span class="m">AB = 6, AC = 8</span>，<span class="m">O</span> 為外心，求內積 <span class="m">${V("AO")} · ${V("BC")}</span>。`,
+        turn: "關鍵轉折：題目問 AO · BC，但我們背的公式是 AO · AB 與 AO · AC，第一步要把 BC 怎麼拆？",
+        opts: ["拆成 AC − AB，套用 AO·AC = AC²/2 與 AO·AB = AB²/2", "拆成 AB + AC 再用餘弦定理硬算"],
+        ans: 0,
+        roast: "向量減法「終點減起點」BC = AC − AB！拆開直接變 8²/2 − 6²/2，三秒結束♡",
+        sol: `<span class="m">${V("AO")}·${V("BC")} = ${V("AO")}·(${V("AC")}−${V("AB")}) = ${F("AC²","2")} − ${F("AB²","2")} = 32 − 18 = <strong>14</strong></span>。`
+      },
+      ex7_2: {
+        q: "例② 內心向量加權比例陷阱",
+        setup: `<span class="m">△ABC</span> 三邊長 <span class="m">BC=5, CA=4, AB=3</span>，若內心 <span class="m">${V("AI")} = x${V("AB")} + y${V("AC")}</span>，求 (x, y)。`,
+        turn: "關鍵轉折：向量 AB 的係數 x 要配「對邊 CA = 4」還是「鄰邊 AB = 3」？",
+        opts: ["配對邊 CA = 4 ⇒ x = 4/12 = 1/3（B 點對邊是 b = CA！）", "配鄰邊 AB = 3 ⇒ x = 3/12 = 1/4"],
+        ans: 0,
+        roast: "OI = (a OA + b OB + c OC)/(a+b+c)，把 O 換成 A 後，OB = AB 前面乘的是 b = CA 啦♡",
+        sol: `以 A 為起點得 <span class="m">${V("AI")} = ${F("b","a+b+c")}${V("AB")} + ${F("c","a+b+c")}${V("AC")}</span>，周長 12、<span class="m">b=4, c=3</span> ⇒ <strong>(x, y) = (1/3, 1/4)</strong>。`
+      },
+      ex7_3: {
+        q: "例③ 向量線性組合區域與三角形面積比",
+        setup: `已知點 <span class="m">P</span> 在 <span class="m">△ABC</span> 內部且滿足 <span class="m">2${V("PA")} + 3${V("PB")} + 5${V("PC")} = ${V("0")}</span>，求面積比 <span class="m">△PBC : △PCA : △PAB</span>。`,
+        turn: "關鍵轉折：係數 2, 3, 5 對應的是「對面三角形」的面積比，所以 △PBC 對應哪個係數？",
+        opts: ["對應 PA 的係數 2（所以 △PBC : △PCA : △PAB = 2 : 3 : 5！）", "對應 3+5 = 8"],
+        ans: 0,
+        roast: "少掉哪個點就配哪個點的係數！△PBC 少了 A，所以剛好配 PA 的係數 2 啦♡",
+        sol: `若 <span class="m">α${V("PA")}+β${V("PB")}+γ${V("PC")}=${V("0")}</span>，則 <strong>△PBC : △PCA : △PAB = α : β : γ = 2 : 3 : 5</strong>（也可化為 <span class="m">${V("AP")} = ${F("3","10")}${V("AB")} + ${F("5","10")}${V("AC")}</span> 驗證）。`
+      },
+      ex8_1: {
+        q: "例① 空間三點求三角形面積（外積實戰）",
+        setup: `空間三點 <span class="m">A(1,0,0), B(1,2,1), C(3,0,2)</span>，求 <span class="m">△ABC</span> 面積。`,
+        turn: "關鍵轉折：算出 AB = (0,2,1)、AC = (2,0,2)，外積 AB×AC = (4, 2, −4) 後，△ABC 面積是？",
+        opts: ["|AB×AC| = √(16+4+16) = 6", "(1/2)|AB×AC| = 3（外積長度是平行四邊形面積，記得除以 2！）"],
+        ans: 1,
+        roast: "每次都忘記乘 1/2！|a×b| 是平行四邊形，三角形沒除以 2 直接變兩倍大喔♡",
+        sol: `<span class="m">${V("AB")}×${V("AC")} = (4, 2, −4)</span>，長度 <span class="m">${SQ("16+4+16")} = 6</span> ⇒ <span class="m">△ABC</span> 面積 = <span class="m">${F("1","2")}×6 = <strong>3</strong></span>。`
+      },
+      ex8_2: {
+        q: "例② 三垂線定理秒求空間距離",
+        setup: `已知 <span class="m">AB ⊥ 平面 E</span> 於 B 且 <span class="m">AB = 6</span>；平面 E 上直線 L 滿足 <span class="m">BC ⊥ L</span> 於 C 且 <span class="m">BC = 8</span>，L 上另有一點 P 滿足 <span class="m">CP = 24</span>，求 <span class="m">AP</span>。`,
+        turn: "關鍵轉折：要算 AP，必須先由三垂線定理確定哪一個角是直角？",
+        opts: ["AC ⊥ L（∠ACP = 90°），先算 AC = 10 再用畢氏算 AP", "AB ⊥ CP 就好，不用管 C 點"],
+        ans: 0,
+        roast: "AB ⊥ E 且 BC ⊥ L ⇒ AC ⊥ L！所以 △ACP 是直角三角形，10-24-26 秒出答案♡",
+        sol: `由 <span class="m">AB ⊥ BC</span> 得 <span class="m">AC = ${SQ("6²+8²")} = 10</span>；再由三垂線定理 <span class="m">AC ⊥ L</span> ⇒ <span class="m">AP = ${SQ("10²+24²")} = <strong>26</strong></span>。`
+      },
+      ex8_3: {
+        q: "例③ 空間平行六面體體積與四面體體積",
+        setup: `空間三向量 <span class="m">${V("a")}=(2,0,1), ${V("b")}=(0,3,1), ${V("c")}=(1,1,2)</span>，求三向量張成的平行六面體體積與四面體體積。`,
+        turn: "關鍵轉折：算出三階行列式 det(a,b,c) = 2(6−1) − 0 + 1(0−3) = 7 後，四面體體積要除以多少？",
+        opts: ["除以 6 ⇒ 7/6（四面體體積 = 1/6 |det|！）", "除以 3 ⇒ 7/3"],
+        ans: 0,
+        roast: "底面積是平行四邊形的一半 (÷2)，角錐體積再乘 1/3 (÷3)，合起來是除以 6 啦♡",
+        sol: `平行六面體體積 = <span class="m">|det(${V("a")},${V("b")},${V("c")})| = |7| = <strong>7</strong></span>；四面體體積 = <span class="m">${F("1","6")}×7 = <strong>${F("7","6")}</strong></span>（若 det = 0 則代表三向量共面）。`
+      },
+      ex9_1: {
+        q: "例① 點到平面求投影點 K' 與對稱點 K''",
+        setup: `求點 <span class="m">K(1, 2, 3)</span> 在平面 <span class="m">E: x + 2y + 2z = 2</span> 上的投影點 <span class="m">K'</span> 與對稱點 <span class="m">K''</span>。`,
+        turn: "關鍵轉折：寫出過 K 沿法向量 (1,2,2) 的直線 (1+t, 2+2t, 3+2t) 代入平面解得 t = −1，則對稱點 K'' 對應的參數是？",
+        opts: ["t = −2（走兩倍距離：K'' = 2K' − K！）", "t = −1/2"],
+        ans: 0,
+        roast: "t = −1 才剛好走到平面上的投影點 K'，對稱點在另一側等距處，當然要走兩倍 t = −2 啦♡",
+        sol: `代入平面：<span class="m">(1+t)+2(2+2t)+2(3+2t) = 2 ⇒ 9t = −9 ⇒ t = −1</span> ⇒ 投影點 <strong>K'(0, 0, 1)</strong>；對稱點取 <span class="m">t = −2</span> 得 <strong>K''(−1, −2, −1)</strong>。`
+      },
+      ex9_2: {
+        q: "例② 兩面交線平面系漏網陷阱",
+        setup: `平面 <span class="m">E₁: x+y−z=1</span> 與 <span class="m">E₂: 2x−y+z=0</span> 交於直線 L。若欲求過 L 且過點 <span class="m">P(1, 1, −1)</span> 的平面，設 <span class="m">E₁ + k E₂ = 0</span> 代入 P 後會發生什麼事？`,
+        turn: "關鍵轉折：把 P(1,1,−1) 代入發現 E₁ = 2 ≠ 0 但 E₂ = 0，列出 2 + k·0 = 0 居然無解，代表？",
+        opts: ["無此平面", "所求平面剛好就是平面系漏掉的 E₂ 本身！"],
+        ans: 1,
+        roast: "早就提醒你 E₁ + k E₂ = 0 唯獨漏掉 E₂！代進去算出 2 + 0k = 0 就是 P 剛好在 E₂ 上啦♡",
+        sol: `檢驗 P 代入 <span class="m">E₂：2(1)−1+(−1) = 0</span>，點 P 本來就在 <span class="m">E₂</span> 上 ⇒ 所求平面即為 <strong>E₂: 2x − y + z = 0</strong>。`
+      },
+      ex10_1: {
+        q: "例① 貝氏條件機率樹狀圖逆推",
+        setup: `甲袋抽中率 0.6、乙袋抽中率 0.4；甲袋紅球率 0.5、乙袋紅球率 0.25。現抽出一顆紅球，求它來自甲袋的機率。`,
+        turn: "關鍵轉折：P(甲 | 紅) 的分母應該是哪一個？",
+        opts: ["單純甲袋機率 0.6", "所有抽到紅球路徑總和：0.6×0.5 + 0.4×0.25"],
+        ans: 1,
+        roast: "條件機率的「分母」是已知事件（所有紅球路徑）的總和！畫樹狀圖上下相加才不會漏♡",
+        sol: `<span class="m">P(甲|紅) = ${F("0.6 × 0.5", "0.6 × 0.5 + 0.4 × 0.25")} = ${F("0.3", "0.3 + 0.1")} = <strong>${F("3","4")}</strong></span>。`
+      },
+      ex10_3: {
+        q: "例② 期望值線性性質與取捨（排容）策略",
+        setup: `袋中有 3 顆 100 元球、2 顆 50 元球，不放回一次抽出 2 顆，求抽中總金額的期望值。`,
+        turn: "關鍵轉折：這題一定要慢慢算 C(5,2) 每種組合的機率嗎？還是可以直接用期望值線性性質？",
+        opts: ["利用對稱性：單顆平均 (300+100)/5 = 80 元，抽 2 顆直接乘 2 得 160 元！", "不放回不能相加，必須展開全部組合"],
+        ans: 0,
+        roast: "無論放回或不放回，E(X₁+X₂) 永遠等於 E(X₁)+E(X₂)！還在那邊展開組合算到天荒地老♡",
+        sol: `每抽一顆的期望值皆為 <span class="m">${F("3×100 + 2×50","5")} = 80</span> 元，由期望值線性性質 <span class="m">E(X₁+X₂) = E(X₁)+E(X₂) = 80 + 80 = <strong>160 元</strong></span>。`
+      },
+      ex10_2: {
+        q: "例① 矩陣變換面積與 det(kA) 雙重陷阱",
+        setup: `平面上原三角形面積為 <span class="m">5</span>，已知二階方陣 <span class="m">A</span> 滿足 <span class="m">det(A) = −3</span>。若圖形經矩陣 <span class="m">2A</span> 線性變換，新面積為何？`,
+        turn: "關鍵轉折：計算 |det(2A)| 時，係數 2 提出二階行列式後變成多少？",
+        opts: ["|2 × (−3)| = 6 ⇒ 新面積 30", "|2² × (−3)| = 12 ⇒ 新面積 60（二階要平方，且面積取絕對值！）"],
+        ans: 1,
+        roast: "二階 det(2A) = 2² det(A) = −12，面積再加絕對值變 12 倍！5 × 12 = 60 啦♡",
+        sol: `<span class="m">det(2A) = 2² det(A) = 4×(−3) = −12</span> ⇒ 新面積 = <span class="m">5 × |−12| = <strong>60</strong></span>。`
+      },
+      ex11_1: {
+        q: "例② 轉移矩陣（馬可夫鏈）求長期穩定狀態",
+        setup: `已知轉移矩陣 <span class="m">A = ${M2("0.7","0.4","0.3","0.6")}</span>，求長期穩定狀態向量 <span class="m">X = [x, y]ᵀ</span>（其中 <span class="m">x + y = 1</span>）。`,
+        turn: "關鍵轉折：穩定狀態滿足 AX = X，寫出第一列 0.7x + 0.4y = x 後，最快的速算法是？",
+        opts: ["0.3x = 0.4y ⇒ x : y = 4 : 3（交叉配離去率！）⇒ x = 4/7, y = 3/7", "直接把矩陣平方三次近似"],
+        ans: 0,
+        roast: "誰叫你手算矩陣高次方啦♡ 二階穩定態直接解 0.3x = 0.4y 配 x+y=1，五秒收工！",
+        sol: `由 <span class="m">0.7x + 0.4y = x ⇒ 0.3x = 0.4y ⇒ x : y = 4 : 3</span>，搭配 <span class="m">x + y = 1</span> 得穩定狀態 <strong>(x, y) = (4/7, 3/7)</strong>。`
+      }
+    };
+
+    function renderEx(id) {
+    // ================= 11 CHAPTERS DATA (100% CORRECTED + FULL MATH A CONCEPTS) =================
+    const CHAPTERS = [
+      {
+        num: "01", em: "🔢", title: "數與式",
+        desc: "數系包含關係、有限與循環小數、分點與乘法公式、雙重根號、絕對值三角不等式、算幾不等式與位數判別。",
+        intro: "第一章全都是送分基礎，連這裡都能翻車的話，後面十章我看你直接棄考算了♡",
+        sections: [
+          {
+            id: "s1_1", title: "數系包含關係、有限／循環小數與非負和為 0",
+            margin: "<strong>0.9循環 = 1</strong> 是「等於」不是「大於等於」！還有 0.a(b循環) 分子記得減掉不循環的 a，背半套超好笑的♡",
+            body: `
+              <ul class="pts">
+                <li><strong>數系包含</strong>：<span class="m">ℕ (正整數) ⊂ ℤ (整數) ⊂ ℚ (有理數，含 0) ⊂ ℝ (實數 = 有理 ∪ 無理)</span>。</li>
+                <li><strong>有限小數判別</strong>：最簡分數 ${F("b", "a")} 的分母 <span class="m">a</span> 質因數<strong>只含 2 或 5</strong> ⇒ 有限小數；否則為無限循環小數。</li>
+                <li><strong>循環小數化分數</strong>：<span class="m">0.${OV("9")} = 1</span>；混循環小數 <span class="m">0.a${OV("b")} = ${F("10a + b − a", "90")}</span>（循環節幾位補幾個 9，不循環補幾個 0，分子扣掉不循環部分）；比較例：<span class="m">0.${OV("49")} = ${F("49","99")} = ${F("490","990")} &lt; ${F("495","990")} = 0.5</span>。</li>
+                <li><strong>非負實數和為 0</strong>：<span class="m">|a|+|b|=0</span> 或 <span class="m">a²+b²=0</span> 或 <span class="m">√a+√b=0</span> ⇒ 必有 <strong>a = 0 且 b = 0</strong>。</li>
+              </ul>
+              <div class="fig">
+                <svg viewBox="0 0 340 130">
+                  <ellipse cx="170" cy="65" rx="145" ry="54" fill="none" stroke="currentColor" stroke-opacity="0.35" stroke-width="1.3"/>
+                  <ellipse cx="152" cy="65" rx="108" ry="42" fill="none" stroke="currentColor" stroke-opacity="0.5" stroke-width="1.3"/>
+                  <ellipse cx="134" cy="65" rx="72" ry="30" fill="none" stroke="var(--mint)" stroke-opacity="0.7" stroke-width="1.4"/>
+                  <ellipse cx="116" cy="65" rx="36" ry="18" fill="var(--crimson-soft)" stroke="var(--crimson)" stroke-width="1.5"/>
+                  <text x="116" y="70" text-anchor="middle" fill="var(--crimson)" font-size="13" font-weight="700">ℕ</text>
+                  <text x="176" y="70" text-anchor="middle" fill="var(--mint)" font-size="13" font-weight="700">ℤ</text>
+                  <text x="228" y="70" text-anchor="middle" fill="currentColor" font-size="13" font-weight="700">ℚ</text>
+                  <text x="284" y="70" text-anchor="middle" fill="currentColor" font-size="13" font-weight="700">ℝ</text>
+                </svg>
+                <div class="fig-cap">ℕ ⊂ ℤ ⊂ ℚ ⊂ ℝ（無理數躲在 ℝ 扣掉 ℚ 的外圈）</div>
+              </div>`
+          },
+          {
+            id: "s1_2", title: "分點公式、雙重根號、立方公式與絕對值",
+            twin: 0,
+            margin: "<strong>a³ − b³ = (a−b)(a² + ab + b²)</strong> 中間是加號！遇到根式差比大小（如 √7−√5 vs √5−√3）直接做<strong>分子有理化</strong>一秒分高下♡",
+            body: `
+              <div class="f-grid">
+                <div class="f-box"><div class="f-label">數線分點（AP : PB = m : n）</div><span class="m">P = ${F("mB + nA", "m + n")}</span></div>
+                <div class="f-box"><div class="f-label">雙重根號（a ≥ b &gt; 0）</div><span class="m">${SQ(`a+b ± 2${SQ("ab")}`)} = ${SQ("a")} ± ${SQ("b")}</span></div>
+                <div class="f-box"><div class="f-label">立方和差與展開</div><span class="m">(a±b)³ = a³ ± 3a²b + 3ab² ± b³</span><br/><span class="m">a³±b³ = (a±b)(a² ∓ ab + b²)</span></div>
+                <div class="f-box"><div class="f-label">距離與絕對值（k &gt; 0）</div><span class="m">d(a,b) = |a−b| ≥ 0</span><br/><span class="m">|x|≤k ⇔ −k≤x≤k；|x|≥k ⇔ x≤−k 或 x≥k</span><br/>三角不等式：<span class="m">||a|−|b|| ≤ |a±b| ≤ |a|+|b|</span></div>
+              </div>
+              <div class="f-strip"><strong>折線函數最小值：</strong><span class="m">f(x) = |x−a| + |x−b|</span> 在 a, b 之間有最小值 <strong>|a − b|</strong>（推廣：多項絕對值相加，取所有折點的中位數代入！）</div>`
+          },
+          {
+            id: "s1_3", title: "算幾不等式（半圓圖解）與 log 判別位數",
+            margin: "算幾不等式「一正二定三相等」缺一不可！忘記檢查 <strong>a = b</strong> 等號成不成立，算出假最小值超丟臉的♡",
+            body: `
+              <div class="f-strip"><span class="m">a, b &gt; 0 ⇒ ${F("a + b", "2")} ≥ ${SQ("ab")}</span><span>等號成立 ⇔ <strong>a = b</strong></span></div>
+              <div class="fig">
+                <svg viewBox="0 0 320 135">
+                  <path d="M 35 110 A 125 125 0 0 1 285 110" fill="none" stroke="currentColor" stroke-width="1.6"/>
+                  <line x1="35" y1="110" x2="285" y2="110" stroke="currentColor" stroke-width="1.5"/>
+                  <line x1="160" y1="110" x2="215" y2="23" stroke="var(--mint)" stroke-width="1.8"/>
+                  <line x1="215" y1="110" x2="215" y2="23" stroke="var(--crimson)" stroke-width="1.8"/>
+                  <rect x="206" y="101" width="9" height="9" fill="none" stroke="var(--crimson)"/>
+                  <text x="125" y="126" fill="currentColor" font-size="12">a</text>
+                  <text x="248" y="126" fill="currentColor" font-size="12">b</text>
+                  <text x="155" y="64" fill="var(--mint)" font-size="12" font-weight="700">(a+b)/2</text>
+                  <text x="223" y="72" fill="var(--crimson)" font-size="12" font-weight="700">√(ab)</text>
+                </svg>
+                <div class="fig-cap">半圓半徑 (a+b)/2 ≥ 垂線高 √(ab)，當 a = b 時重合</div>
+              </div>
+              <ul class="pts">
+                <li><strong>log 判別位數與首位數字</strong>：例 <span class="m">2¹⁰⁰ ⇒ 100 log 2 ≈ 30.10</span>，整數部分 <span class="m">30 + 1 = <strong>31 位數</strong></span>；小數部分 <span class="m">0.10 ∈ [log 1, log 2)</span> ⇒ 首位數字為 <strong>1</strong>。</li>
+              </ul>`
+          },
+          {
+            id: "s1_4", title: "關鍵轉折點拆招例題（CH 01）",
+            margin: "別急著點「直接展開全部」喔，點了我就知道你在偷看解答♡",
+            body: ``,
+            examples: ["ex1_1", "ex1_2", "ex1_5", "ex1_8", "ex1_9"]
+          }
+        ]
+      },
+      {
+        num: "02", em: "📈", title: "指數與對數",
+        desc: "負／分數指數律、對數不等式與比大小、指對數函數圖形凹凸與對稱、格子點交點判讀與科學應用。",
+        intro: "對數不等式在 0 < 底數 < 1 時忘記轉向、又不檢查真數 > 0，考場上會自己把無解增根寫成答案喔♡",
+        sections: [
+          {
+            id: "s2_1", title: "指數律、對數定義、三大運算與不等式原則",
+            margin: "解對數不等式兩大鐵律：① <strong>先鎖真數 &gt; 0</strong>；② <strong>0 &lt; a &lt; 1 去 log 要變號</strong>！漏掉任何一條直接送頭♡",
+            body: `
+              <div class="f-grid">
+                <div class="f-box"><div class="f-label">負指數與分數指數</div><span class="m">a⁻ⁿ = ${F("1","aⁿ")}</span>；<span class="m">aⁿ/ᵏ = (ᵏ√a)ⁿ</span>；<span class="m">a⁻ⁿ/ᵏ = ${F("1","(ᵏ√a)ⁿ")}</span></div>
+                <div class="f-box"><div class="f-label">指對互化與有意義條件</div><span class="m">aᵇ = c ⇔ b = logₐc</span><br/>條件：<strong>a &gt; 0, a ≠ 1, c &gt; 0</strong></div>
+              </div>
+              <ul class="pts">
+                <li><strong>(1) 分合</strong>：<span class="m">logₐ(xy) = logₐx + logₐy</span>；<span class="m">logₐ(x/y) = logₐx − logₐy</span>。</li>
+                <li><strong>(2) 提次方</strong>：<span class="m">logₐ(xⁿ) = n logₐx</span>；<span class="m">log_(aᵐ) x = ${F("1","m")} logₐx</span>。</li>
+                <li><strong>(3) 換底公式</strong>：<span class="m">logₐx = ${F("log_b x", "log_b a")}</span>（連乘消去、倒數 <span class="m">logₐb · log_b a = 1</span> 超好用）。</li>
+                <li><strong>(4) 指對數不等式與比大小</strong>：<span class="m">a &gt; 1</span> 嚴格遞增（去底數<strong>同向</strong>）；<span class="m">0 &lt; a &lt; 1</span> 嚴格遞減（去底數<strong>反向</strong>）；不同底比大小善用「中間值 0、1」、換底或凹凸性斜率判別。</li>
+              </ul>`
+          },
+          {
+            id: "s2_2", title: "指對數圖形凹凸性、對稱、交點與平移伸縮（互動實驗室 1）",
+            margin: "遇到指數／對數與多項式或直線問「有幾個交點」或「涵蓋幾個格子點」，<strong>描出定點 (0,1)、(1,0) 與整數點畫圖</strong>最穩！",
+            body: `
+              <div class="tbl-wrap"><table>
+                <thead><tr><th>函數</th><th>定義域 / 值域</th><th>恆過定點</th><th>漸近線</th><th>凹凸性</th></tr></thead>
+                <tbody>
+                  <tr><td>y = aˣ</td><td>x∈ℝ / y&gt;0</td><td>(0, 1)</td><td>x 軸 (y=0)</td><td>a&gt;1、0&lt;a&lt;1 皆<strong>凹向上</strong></td></tr>
+                  <tr><td>y = logₐx</td><td>x&gt;0 / y∈ℝ</td><td>(1, 0)</td><td>y 軸 (x=0)</td><td>a&gt;1 <strong>凹向下</strong>；0&lt;a&lt;1 <strong>凹向上</strong></td></tr>
+                </tbody>
+              </table></div>
+              <ul class="pts">
+                <li><strong>圖形變換與對稱</strong>：<span class="m">y=aˣ</span> 與 <span class="m">y=logₐx</span> 對稱於 <strong>y = x</strong>；<span class="m">f(x±k)</span> 左(+)右(−)平移；<span class="m">f(x)±k</span> 上(+)下(−)移動；<span class="m">k·f(x)</span> 上下伸縮 k 倍；<span class="m">f(kx)</span> 左右伸縮 <strong>1/k 倍</strong>（注意 <span class="m">logₐ(kx) = logₐx + logₐk</span> 等同上下平移！）。</li>
+                <li><strong>函數與格子點判讀</strong>：判斷對數圖形下方整數點個數時，依序代入整數 <span class="m">y = 0, 1, 2...</span> 反推邊界 <span class="m">x = aʸ</span>，或對 <span class="m">x = 1, 2, 3...</span> 取整計數，絕不漏數。</li>
+              </ul>
+              <div class="lab">
+                <div class="lab-top">
+                  <span class="lab-title">🧪 實驗室 1：指對數對稱與漸近線視覺器</span>
+                  <div class="seg">
+                    <button id="l1-m-free" class="on" onclick="setLabMode(1,'free')">自由</button>
+                    <button id="l1-m-t1" onclick="setLabMode(1,'t1')">🎯 任務 1</button>
+                    <button id="l1-m-t2" onclick="setLabMode(1,'t2')">🎯 任務 2</button>
+                  </div>
+                </div>
+                <div class="lab-target-box" id="l1-tbox">
+                  <div id="l1-tdesc"></div>
+                  <div class="lab-target-row"><span class="lab-status" id="l1-tstat"></span><button class="btn on" onclick="verifyLab(1)">驗證目標</button></div>
+                </div>
+                <div class="lab-ctrl">
+                  <label>底數 a <input type="range" id="l1-ra" min="0.3" max="3" step="0.1" value="2" oninput="drawLab1()"><strong id="l1-a">2.0</strong></label>
+                  <label>右移 h <input type="range" id="l1-rh" min="-2" max="2" step="0.5" value="0" oninput="drawLab1()"><strong id="l1-h">0.0</strong></label>
+                  <label>上移 k <input type="range" id="l1-rk" min="-2" max="2" step="0.5" value="0" oninput="drawLab1()"><strong id="l1-k">0.0</strong></label>
+                </div>
+                <div class="fig"><svg id="l1-svg" viewBox="0 0 360 210"></svg><div class="fig-cap" id="l1-cap"></div></div>
+              </div>`
+          },
+          {
+            id: "s2_3", title: "關鍵轉折點拆招例題與速記（CH 02）",
+            margin: "分貝 40→80 差 10⁴ 倍、地震規模 +1 能量變 10√10 倍，這兩題考出來直接秒殺。",
+            body: `
+              <ul class="pts">
+                <li><strong>夾逼與半衰期</strong>：<span class="m">a = ∛10 ⇒ a⁵ = 10∛100</span>，因 <span class="m">4.5³ = 91.125 &lt; 100 &lt; 125</span> ⇒ <strong>45 &lt; a⁵ &lt; 50</strong>；128g 每 20 分減半，1.5hr (4.5次) 剩 <strong>4√2 g</strong>。</li>
+                <li><strong>分貝與地震</strong>：<span class="m">d(I)=10 log(I/I₀)</span>，40 與 80 dB 差 <strong>10⁴ 倍</strong>；<span class="m">log E = 11.8+1.5r</span>，規模 +1 能量變 <strong>10√10 倍</strong>；<span class="m">n &lt; log 5432100 &lt; n+1 ⇒ n = 6</span>。</li>
+              </ul>`,
+            examples: ["ex2_1", "ex2_6", "ex2_10"]
+          }
+        ]
+      },
+      {
+        num: "03", em: "📐", title: "多項式函數",
+        desc: "除法原理、綜合除法、餘式因式定理、牛頓插值、二次與三次配立方對稱中心、局部一次近似、勘根與高次不等式。",
+        intro: "除法原理忘記檢查餘式次數、局部一次近似亂抓首項係數，難怪你多項式每次都寫不完♡",
+        sections: [
+          {
+            id: "s3_1", title: "除法原理、綜合除法、餘式與因式定理、牛頓插值",
+            margin: "除法原理 <strong>f(x) = g(x)Q(x) + R(x)</strong> 最關鍵的是 <strong>deg R &lt; deg g</strong>！綜合除法缺項要補 0，漏一個整排白算♡",
+            body: `
+              <ul class="pts">
+                <li><strong>除法原理</strong>：任何多項式可唯一寫成 <span class="m">f(x) = g(x)Q(x) + R(x)</span>，其中 <span class="m">R(x) = 0</span> 或 <strong>deg R(x) &lt; deg g(x)</strong>（常用於聯立解商式、餘式與反推原式）。</li>
+                <li><strong>係數和</strong>：所有係數和 = <span class="m">f(1)</span>；常數項 = <span class="m">f(0)</span>；偶次係數和 = <span class="m">${F("f(1)+f(−1)","2")}</span>。</li>
+                <li><strong>綜合除法</strong>：以 <span class="m">(x−1)</span> 除 <span class="m">x⁷+6x⁶+5x⁵+0x⁴+0x³+0x²+x+20</span>，係數抄 <code>1, 6, 5, 0, 0, 0, 1, 20</code>，代入 1 計算得商係數 <code>1, 7, 12, 12, 12, 12, 13</code>、餘式 <strong>33</strong>。</li>
+                <li><strong>餘式與因式定理</strong>：<span class="m">f(x) ÷ (ax−b)</span> 的餘式 = <span class="m">f(b/a)</span>；整除 ⇔ <span class="m">f(b/a)=0</span>。</li>
+                <li><strong>假設餘式神招</strong>：已知除以 <span class="m">(2x²+x+3)</span> 餘 <span class="m">2x+5</span>、除以 <span class="m">(x+2)</span> 餘 <span class="m">14</span>，則除以兩者乘積的餘式設為 <strong>a(2x²+x+3) + (2x+5)</strong>，代入 <span class="m">x = −2</span> 立刻解出 a！</li>
+                <li><strong>牛頓插值法</strong>：過三點 <span class="m">(a,d),(b,e),(c,f)</span> 可設 <span class="m">f(x) = P(x−a)(x−b) + Q(x−a) + R</span>，依序代 a, b, c 求出 R, Q, P。</li>
+              </ul>`,
+            examples: ["ex3_1"]
+          },
+          {
+            id: "s3_2", title: "二次函數、根與係數、局部一次近似與勘根定理",
+            margin: "把多項式連續綜合除法改寫成 <strong>(x−a) 的冪次</strong>，最後兩項 <strong>p(x−a)+q</strong> 就是局部一次近似直線！特別在對稱中心處，p 就是切線斜率♡",
+            body: `
+              <div class="f-grid">
+                <div class="f-box"><div class="f-label">二次函數與頂點</div><span class="m">y = ax²+bx+c = a(x−h)²+k</span><br/>頂點 <span class="m">(−${F("b","2a")}, −${F("b²−4ac","4a")})</span>；韋達：<span class="m">α+β=−${F("b","a")}, αβ=${F("c","a")}</span></div>
+                <div class="f-box"><div class="f-label">判別式 D = b²−4ac</div>D &gt; 0 ⇒ 2 交點；D = 0 ⇒ 1 切點<br/>D &lt; 0 ⇒ 0 交點（a&gt;0 恆正、a&lt;0 恆負）</div>
+                <div class="f-box"><div class="f-label">局部一次近似（泰勒展開）</div><span class="m">f(x) = cₙ(x−a)ⁿ + ⋯ + p(x−a) + q</span><br/>在 <span class="m">x ≈ a</span> 附近近似直線：<strong>y = p(x − a) + q</strong></div>
+                <div class="f-box"><div class="f-label">勘根定理（連續函數）</div>若 <span class="m">f(a)·f(b) &lt; 0</span> ⇒ 在 <span class="m">(a, b)</span> 之間至少有 <strong>1 個（奇數個）實根</strong></div>
+              </div>
+              <div class="fig">
+                <svg viewBox="0 0 360 132">
+                  <line x1="20" y1="92" x2="340" y2="92" stroke="var(--muted)" stroke-width="1.1"/>
+                  <path d="M 42 115 C 95 108, 130 22, 185 58 C 235 90, 275 86, 315 24" fill="none" stroke="currentColor" stroke-width="1.9"/>
+                  <line x1="125" y1="22" x2="245" y2="94" stroke="var(--crimson)" stroke-width="1.6" stroke-dasharray="5 3"/>
+                  <circle cx="185" cy="58" r="3.6" fill="var(--crimson)"/>
+                  <circle cx="72" cy="92" r="3.2" fill="var(--mint)"/>
+                  <circle cx="290" cy="92" r="3.2" fill="var(--mint)"/>
+                  <text x="192" y="50" fill="var(--crimson)" font-size="10.5" font-weight="700">(a, q) 局部一次近似 y=p(x−a)+q</text>
+                  <text x="48" y="84" fill="var(--mint)" font-size="10">f(x₁)·f(x₂)&lt;0 必過根</text>
+                </svg>
+                <div class="fig-cap">局部特徵：放大到 (a, q) 附近就像一條斜率為 p 的直線；大域特徵：由最高次項決定兩端走向</div>
+              </div>`,
+            examples: ["ex3_3"]
+          },
+          {
+            id: "s3_3", title: "三次函數配立方、大域特徵與高次不等式（互動實驗室 2）",
+            margin: "<strong>a、p 異號才有波浪（局部極值）</strong>！偶次重根穿過不變號，碰到 ≥0 或 ≤0 別忘記把孤立重根撿回來♡",
+            body: `
+              <div class="f-strip"><span class="m">f(x) = ax³+bx²+cx+d = a(x − h)³ + p(x − h) + q</span><span>對稱中心 <strong>(h, q) = (−b/3a, f(−b/3a))</strong></span></div>
+              <ul class="pts">
+                <li><strong>四種波形</strong>：<span class="m">a&gt;0, p≥0</span> 往右遞增；<span class="m">a&gt;0, p&lt;0</span> 往右波浪；<span class="m">a&lt;0, p≤0</span> 往右遞減；<span class="m">a&lt;0, p&gt;0</span> 往右向下波浪。</li>
+                <li><strong>單項式 <span class="m">y = axⁿ</span></strong>：n 奇數左右上下相反（對稱原點）；n 偶數左右對稱（對稱 y 軸）；<span class="m">a&gt;0</span> 右端上升，<span class="m">a&lt;0</span> 右端下降。</li>
+                <li><strong>高次不等式</strong>：首項係數化正 → 因式分解標根 → 從最右上方開始「<strong>奇穿偶彈</strong>」，例如 <span class="m">x²−x−2 ≥ 0 ⇒ (x−2)(x+1) ≥ 0 ⇒ x ≤ −1 或 x ≥ 2</span>。</li>
+              </ul>
+              <div class="lab">
+                <div class="lab-top">
+                  <span class="lab-title">🧪 實驗室 2：三次函數 y = a(x−h)³ + p(x−h) + q 波形器</span>
+                  <div class="seg">
+                    <button id="l2-m-free" class="on" onclick="setLabMode(2,'free')">自由</button>
+                    <button id="l2-m-t1" onclick="setLabMode(2,'t1')">🎯 任務 1</button>
+                    <button id="l2-m-t2" onclick="setLabMode(2,'t2')">🎯 任務 2</button>
+                  </div>
+                </div>
+                <div class="lab-target-box" id="l2-tbox">
+                  <div id="l2-tdesc"></div>
+                  <div class="lab-target-row"><span class="lab-status" id="l2-tstat"></span><button class="btn on" onclick="verifyLab(2)">驗證目標</button></div>
+                </div>
+                <div class="lab-ctrl">
+                  <label>a <input type="range" id="l2-ra" min="-1.5" max="1.5" step="0.5" value="0.5" oninput="drawLab2()"><strong id="l2-a">0.5</strong></label>
+                  <label>p <input type="range" id="l2-rp" min="-3" max="3" step="0.5" value="-1.5" oninput="drawLab2()"><strong id="l2-p">-1.5</strong></label>
+                  <label>h <input type="range" id="l2-rh" min="-2" max="2" step="0.5" value="0" oninput="drawLab2()"><strong id="l2-h">0.0</strong></label>
+                  <label>q <input type="range" id="l2-rq" min="-2" max="2" step="0.5" value="0" oninput="drawLab2()"><strong id="l2-q">0.0</strong></label>
+                </div>
+                <div class="fig"><svg id="l2-svg" viewBox="0 0 360 184"></svg><div class="fig-cap" id="l2-cap"></div></div>
+              </div>`,
+            examples: ["ex3_2"]
+          }
+        ]
+      },
+      {
+        num: "04", em: "⭕", title: "直線與圓",
+        desc: "點對稱、斜率與直線式、距離公式、線性規劃、圓方程式與參數式、弦長切線段長、兩圓關係與阿波羅尼斯圓。",
+        intro: "鉛直線斜率是「不存在」不是 0！圓上動點求 ax+by 極值直接用參數式配疊合，別再用笨方法硬湊了♡",
+        sections: [
+          {
+            id: "s4_1", title: "點對稱、斜率、直線方程式、距離與線性規劃",
+            twin: 2,
+            margin: "二元一次不等式先<strong>把 x 係數化正</strong>：大於看右邊、小於看左邊！圍成凸多邊形求 ax+by 極值時，直接把<strong>所有頂點代進去比大小</strong>最快♡",
+            body: `
+              <div class="tbl-wrap"><table>
+                <thead><tr><th>對稱基準</th><th>(a, b) 對稱點</th><th>直線關係 (L₁, L₂)</th><th>判定條件</th></tr></thead>
+                <tbody>
+                  <tr><td>x 軸 / y 軸 / 原點</td><td>(a,−b) / (−a,b) / (−a,−b)</td><td>平行 / 垂直</td><td>m₁ = m₂ / m₁·m₂ = −1</td></tr>
+                  <tr><td>x−y=0 / x+y=0</td><td>(b, a) / (−b, −a)</td><td>交一點 / 平行 / 重合</td><td>a₁/a₂ ≠ b₁/b₂ ｜ = ≠ ｜ = =</td></tr>
+                </tbody>
+              </table></div>
+              <ul class="pts">
+                <li><strong>斜率與直線式</strong>：<span class="m">m = tanθ = ${F("y₁−y₂","x₁−x₂")}</span>（水平線 m=0，鉛直線 m 不存在）；點斜式 <span class="m">y−b = m(x−a)</span>；截距式 <span class="m">${F("x","a")}+${F("y","b")}=1</span>；平移右 h 上 k：<span class="m">a(x−h)+b(y−k)=c</span>。</li>
+                <li><strong>距離公式</strong>：點線距 <span class="m">${F("|ap+bq−c|",SQ("a²+b²"))}</span>；兩平行線距 <span class="m">${F("|c₁−c₂|",SQ("a²+b²"))}</span>（係數必先化同）。</li>
+                <li><strong>二元一次不等式與線性規劃</strong>：將 <span class="m">a &gt; 0</span> 後，<span class="m">ax+by ≥ c</span> 取右側、<span class="m">ax+by ≤ c</span> 取左側；在凸多邊形可行解區域上，線性目標函數 <span class="m">f(x,y) = px+qy</span> 的最大／最小值必在<strong>頂點處</strong>取得（若平行某邊則整條邊皆極值）。</li>
+              </ul>`
+          },
+          {
+            id: "s4_2", title: "圓的方程式、參數式、弦長切線、兩圓位置（互動實驗室 3）",
+            margin: "切線段長直接把圓外點 <strong>(x₀,y₀) 代入圓方程式開根號</strong>！兩圓相切或相交就比連心線 O₁O₂ 跟 r₁±r₂，畫圖一秒就懂♡",
+            body: `
+              <div class="f-grid">
+                <div class="f-box"><div class="f-label">標準式、參數式與半圓</div><span class="m">(x−p)²+(y−q)² = r²</span><br/>參數式：<strong>x = p+r cosθ, y = q+r sinθ</strong><br/>上下半圓：<span class="m">y = ±${SQ("r²−x²")}</span></div>
+                <div class="f-box"><div class="f-label">一般式 x²+y²+dx+ey+f = 0</div>圓心 <span class="m">(−${F("d","2")}, −${F("e","2")})</span>；半徑 <span class="m">r = ${F(SQ("d²+e²−4f"),"2")}</span><br/>（必須滿足 <span class="m">d²+e²−4f &gt; 0</span> 才是圓）</div>
+                <div class="f-box"><div class="f-label">弦長＆切線段長</div>弦長 = <strong>2${SQ("r² − d²")}</strong>（d 為圓心到弦距）<br/>圓外點 (x₀,y₀) 切線段長 = <strong>${SQ("(x₀−p)²+(y₀−q)²−r²")}</strong></div>
+                <div class="f-box"><div class="f-label">阿波羅尼斯圓＆兩圓關係</div><span class="m">PA/PB=k</span>：k=1 中垂線、k≠1 圓<br/>連心線 <span class="m">L</span>：<span class="m">L&gt;r₁+r₂</span> 外離(4公切)；<span class="m">L=r₁+r₂</span> 外切(3)；<span class="m">|r₁−r₂|&lt;L&lt;r₁+r₂</span> 交2點(2)；<span class="m">L=|r₁−r₂|</span> 內切(1)；<span class="m">L&lt;|r₁−r₂|</span> 內離(0)</div>
+              </div>
+              <ul class="pts">
+                <li><strong>切線求法</strong>：過圓上一點直接用圓心切點斜率垂直 <span class="m">m·m' = −1</span>（或代一半公式）；過圓外一點 <span class="m">(x₀,y₀)</span> 設 <span class="m">y−y₀ = m(x−x₀)</span> 配點線距 <span class="m">d = r</span>（若只解出一個 m，另一條必為鉛直線 <span class="m">x = x₀</span>！）。</li>
+              </ul>
+              <div class="lab">
+                <div class="lab-top">
+                  <span class="lab-title">🧪 實驗室 3：圓上與直線距離為 k 的點個數動態圖</span>
+                  <div class="seg">
+                    <button id="l3-m-free" class="on" onclick="setLabMode(3,'free')">自由</button>
+                    <button id="l3-m-t1" onclick="setLabMode(3,'t1')">🎯 任務 1</button>
+                    <button id="l3-m-t2" onclick="setLabMode(3,'t2')">🎯 任務 2</button>
+                    <button onclick="presetLab3()">📌 載入筆記例④</button>
+                  </div>
+                </div>
+                <div class="lab-target-box" id="l3-tbox">
+                  <div id="l3-tdesc"></div>
+                  <div class="lab-target-row"><span class="lab-status" id="l3-tstat"></span><button class="btn on" onclick="verifyLab(3)">驗證目標</button></div>
+                </div>
+                <div class="lab-ctrl">
+                  <label>半徑 r <input type="range" id="l3-rr" min="2" max="5" step="0.5" value="4" oninput="drawLab3()"><strong id="l3-r">4.0</strong></label>
+                  <label>圓心距 d <input type="range" id="l3-rd" min="0" max="6" step="0.5" value="3" oninput="drawLab3()"><strong id="l3-d">3.0</strong></label>
+                  <label>指定距離 k <input type="range" id="l3-rk" min="0.5" max="3" step="0.5" value="1" oninput="drawLab3()"><strong id="l3-k">1.0</strong></label>
+                </div>
+                <div class="fig"><svg id="l3-svg" viewBox="-150 -95 300 190"></svg><div class="fig-cap" id="l3-cap"></div></div>
+              </div>
+              <div class="fig-grid">
+                <div class="fig">
+                  <svg viewBox="0 0 215 148">
+                    <path d="M 22 65 A 110 110 0 0 1 192 65" fill="none" stroke="currentColor" stroke-width="1.8"/>
+                    <line x1="22" y1="65" x2="192" y2="65" stroke="currentColor" stroke-width="1.4"/>
+                    <line x1="107" y1="36" x2="107" y2="136" stroke="var(--muted)" stroke-dasharray="3 2"/>
+                    <line x1="107" y1="36" x2="107" y2="65" stroke="var(--crimson)" stroke-width="2"/>
+                    <line x1="145" y1="43" x2="145" y2="65" stroke="var(--mint)" stroke-width="2.2"/>
+                    <line x1="107" y1="136" x2="22" y2="65" stroke="var(--muted)" stroke-dasharray="3 2"/>
+                    <circle cx="107" cy="136" r="2.8" fill="var(--crimson)"/>
+                    <text x="12" y="70" fill="currentColor" font-size="10" font-weight="700">A</text>
+                    <text x="196" y="70" fill="currentColor" font-size="10" font-weight="700">B</text>
+                    <text x="103" y="29" fill="var(--crimson)" font-size="10" font-weight="700">D(5m)</text>
+                    <text x="148" y="56" fill="var(--mint)" font-size="9.5" font-weight="700">PQ=4</text>
+                    <text x="113" y="138" fill="var(--crimson)" font-size="10" font-weight="700">O (r=25)</text>
+                  </svg>
+                  <div class="fig-cap">拱橋柱高：15²+(r−5)²=r² 得 r=25</div>
+                </div>
+                <div class="fig">
+                  <svg viewBox="0 0 215 148">
+                    <circle cx="72" cy="76" r="44" fill="none" stroke="currentColor" stroke-width="1.6"/>
+                    <circle cx="72" cy="76" r="2.6" fill="currentColor"/>
+                    <line x1="72" y1="76" x2="188" y2="76" stroke="var(--muted)" stroke-dasharray="3 2"/>
+                    <line x1="72" y1="76" x2="88" y2="35" stroke="var(--mint)" stroke-width="1.8"/>
+                    <line x1="188" y1="76" x2="88" y2="35" stroke="var(--crimson)" stroke-width="2"/>
+                    <circle cx="188" cy="76" r="3" fill="var(--crimson)"/>
+                    <circle cx="88" cy="35" r="3" fill="var(--mint)"/>
+                    <text x="64" y="92" fill="currentColor" font-size="10" font-weight="700">O</text>
+                    <text x="86" y="27" fill="var(--mint)" font-size="10" font-weight="700">T (切點⊥)</text>
+                    <text x="184" y="93" fill="var(--crimson)" font-size="10" font-weight="700">P</text>
+                    <text x="128" y="47" fill="var(--crimson)" font-size="9.5" font-weight="700">√(OP²−r²)</text>
+                    <text x="72" y="55" fill="var(--mint)" font-size="9.5">r</text>
+                  </svg>
+                  <div class="fig-cap">切線段長 PT = √(OP² − r²)</div>
+                </div>
+              </div>`,
+            examples: ["ex4_1", "ex4_3", "ex4_4"]
+          }
+        ]
+      },
+      {
+        num: "05", em: "📊", title: "數列級數與數據分析",
+        desc: "等差等比、遞迴特徵點與數學歸納法、一維百分位數與 T 分數標準化、二維相關係數與迴歸直線。",
+        intro: "資料平移標準差不變、伸縮變 |m| 倍！還有線性遞迴 aₙ₊₁ = p aₙ + q 別傻傻代十項，找特徵點變等比兩秒收工♡",
+        sections: [
+          {
+            id: "s5_1", title: "等差／等比數列、線性遞迴、求和與數學歸納法",
+            margin: "用 <strong>aₙ = Sₙ − Sₙ₋₁</strong> 一定要分開檢查 <strong>n = 1 (a₁ = S₁)</strong>！看到 <strong>aₙ₊₁ = p aₙ + q</strong> 直接解 c = pc + q 湊成 (aₙ₊₁−c) = p(aₙ−c) 等比數列♡",
+            body: `
+              <div class="f-grid">
+                <div class="f-box"><div class="f-label">等差（直線 y=ax+b）</div><span class="m">aₙ = a₁+(n−1)d</span><br/><span class="m">Sₙ = ${F("(a₁+aₙ)n","2")}</span>；中項 <span class="m">b = ${F("a+c","2")}</span></div>
+                <div class="f-box"><div class="f-label">等比（指數 y=aˣ）＆複利</div><span class="m">aₙ = a₁rⁿ⁻¹</span>；<span class="m">Sₙ = ${F("a₁(rⁿ−1)","r−1")}</span> (r≠1)<br/>本利和 = 本金·(1+期利率)期數</div>
+                <div class="f-box"><div class="f-label">三大求和公式</div>Σk = ${F("n(n+1)","2")}；Σk² = ${F("n(n+1)(2n+1)","6")}<br/>Σk³ = [${F("n(n+1)","2")}]²</div>
+                <div class="f-box"><div class="f-label">Sₙ 反推 aₙ 與三平均數</div><span class="m">a₁=S₁；aₙ=Sₙ−Sₙ₋₁ (n≥2)</span><br/>若 <span class="m">Sₙ=pn²+qn</span> ⇒ 等差，公差 <strong>2p</strong><br/>算術 μ、加權 μ加、幾何 G = ⁿ√(x₁⋯xₙ)</div>
+              </div>
+              <ul class="pts">
+                <li><strong>遞迴數列解法</strong>：① 差分數列 <span class="m">aₙ₊₁−aₙ = f(n)</span> 用<strong>累加法</strong>；② 商數列 <span class="m">aₙ₊₁/aₙ = f(n)</span> 用<strong>累乘法</strong>；③ 線性遞迴 <span class="m">aₙ₊₁ = p aₙ + q (p≠1)</span> 設特徵點 <span class="m">c = pc+q</span> 改寫為 <span class="m">(aₙ₊₁−c) = p(aₙ−c)</span> 轉成等比！</li>
+                <li><strong>數學歸納法</strong>：證明對所有正整數 <span class="m">n</span> 成立，須完成兩步：① 驗證起始值 <span class="m">n = 1</span> 成立；② 假設 <span class="m">n = k</span> 成立，推得 <span class="m">n = k+1</span> 亦成立。</li>
+              </ul>`
+          },
+          {
+            id: "s5_2", title: "一維數據：百分位數、標準差、標準化與 T 分數",
+            margin: "<strong>T 分數 = 50 + 10·Z</strong> 就是線性伸縮平移！平均必變 50、標準差必變 10，拿來跨科比排名最公平♡",
+            body: `
+              <ul class="pts">
+                <li><strong>第 k 百分位數</strong>：算 <span class="m">n · ${F("k","100")}</span>，非整數無條件進位取該項；若為整數 r，取 <span class="m">${F("x_r + x_{r+1}","2")}</span>。</li>
+                <li><strong>離差平方和與標準差</strong>：<span class="m">Sₓₓ = Σ(xᵢ−μ)² = Σxᵢ² − nμ²</span>；變異數 <span class="m">σ² = ${F("Sₓₓ","n")}</span>；標準差 <span class="m">σ = ${SQ(F("Sₓₓ","n"))}</span>。</li>
+                <li><strong>平移、伸縮與離群值</strong>：全加 k ⇒ 平均／中位數加 k，全距／IQR／標準差<strong>不變</strong>；全乘 m ⇒ 標準差變 <strong>|m| 倍</strong>、變異數變 <strong>m² 倍</strong>；極端離群值會強烈拉動平均與標準差，但對<strong>中位數與四分位距</strong>影響極小。</li>
+                <li><strong>標準化 Z 與 T 分數</strong>：<span class="m">Zᵢ = ${F("xᵢ − μ","σ")}</span>（平均 0、標準差 1）；<strong>T 分數</strong> <span class="m">Tᵢ = 50 + 10·Zᵢ</span>（平均 <strong>50</strong>、標準差 <strong>10</strong>）。</li>
+              </ul>`,
+            examples: ["ex5_1"]
+          },
+          {
+            id: "s5_3", title: "二維數據：相關係數 r、散布圖與迴歸直線（互動實驗室 4）",
+            margin: "迴歸直線一定過<strong>(μₓ, μᵧ)</strong>，而且「標準化後」迴歸直線就是超乾淨的 <strong>y' = r x'</strong>！",
+            body: `
+              <div class="f-strip">
+                <span class="m">r = ${F("Sₓᵧ", SQ("Sₓₓ·Sᵧᵧ"))} = ${F("Σxᵢyᵢ − nμₓμᵧ", "n·σₓ·σᵧ")}</span>
+                <span class="m">迴歸直線：y − μᵧ = m(x − μₓ)， m = ${F("Sₓᵧ","Sₓₓ")} = r·${F("σᵧ","σₓ")}</span>
+              </div>
+              <ul class="pts">
+                <li><strong>相關程度</strong>：<span class="m">|r| ≥ 0.7</span> 高度相關、<span class="m">0.3 ≤ |r| &lt; 0.7</span> 中度、<span class="m">|r| &lt; 0.3</span> 低度；零相關可能是上下左右對稱分布（如圓形）。</li>
+                <li><strong>線性變換對 r 的影響</strong>：平移不變；<span class="m">x' = px, y' = qy</span> 時，<span class="m">r' = r · ${F("pq","|pq|")}</span>（同號不變、異號變號）。</li>
+              </ul>
+              <div class="lab">
+                <div class="lab-top">
+                  <span class="lab-title">🧪 實驗室 4：散布圖、相關係數 r 與伸縮變號模擬器</span>
+                  <div class="seg">
+                    <button id="l4-m-free" class="on" onclick="setLabMode(4,'free')">自由</button>
+                    <button id="l4-m-t1" onclick="setLabMode(4,'t1')">🎯 任務 1</button>
+                    <button id="l4-m-t2" onclick="setLabMode(4,'t2')">🎯 任務 2</button>
+                  </div>
+                </div>
+                <div class="lab-target-box" id="l4-tbox">
+                  <div id="l4-tdesc"></div>
+                  <div class="lab-target-row"><span class="lab-status" id="l4-tstat"></span><button class="btn on" onclick="verifyLab(4)">驗證目標</button></div>
+                </div>
+                <div class="lab-ctrl">
+                  <label>原 r <input type="range" id="l4-rr" min="-0.95" max="0.95" step="0.05" value="0.8" oninput="drawLab4()"><strong id="l4-r">0.80</strong></label>
+                  <label>x 乘 p <input type="range" id="l4-rp" min="-2" max="2" step="1" value="1" oninput="drawLab4()"><strong id="l4-p">1</strong></label>
+                  <label>y 乘 q <input type="range" id="l4-rq" min="-2" max="2" step="1" value="1" oninput="drawLab4()"><strong id="l4-q">1</strong></label>
+                </div>
+                <div class="fig"><svg id="l4-svg" viewBox="0 0 320 176"></svg><div class="fig-cap" id="l4-cap"></div></div>
+              </div>`,
+            examples: ["ex5_2"]
+          }
+        ]
+      },
+      {
+        num: "06", em: "🌊", title: "三角比與三角函數",
+        desc: "廣義角與象限正負、正餘弦與圓內接四邊形、面積公式、弧度扇形、和差倍半角、波形對稱與受限正餘弦疊合。",
+        intro: "cos(A±B) 展開正負號是相反的！還有遇到「有範圍限制的正餘弦疊合」，直接寫 ±√(a²+b²) 必死無疑喔♡",
+        sections: [
+          {
+            id: "s6_1", title: "廣義角、象限正負、正餘弦、圓內接四邊形與面積公式",
+            margin: "遇到<strong>圓內接四邊形</strong>就想起對角互補 <strong>cosC = −cosA</strong>，連一條對角線列兩次餘弦定理直接秒解♡",
+            body: `
+              <ul class="pts">
+                <li><strong>廣義角定義</strong>：<span class="m">P(x,y), r = ${SQ("x²+y²")}</span> ⇒ <span class="m">sinθ=${F("y","r")}, cosθ=${F("x","r")}, tanθ=${F("y","x")}</span>；單位圓上點為 <span class="m">(cosθ, sinθ)</span>；畢氏 <span class="m">sin²θ+cos²θ=1</span>。</li>
+                <li><strong>餘角＆補角</strong>：<span class="m">sin(90°−θ)=cosθ</span>；<span class="m">sin(180°−θ)=sinθ, cos(180°−θ)=−cosθ, tan(180°−θ)=−tanθ</span>（圓內接四邊形對角互補：<span class="m">cosC = −cosA, sinC = sinA</span>）。</li>
+                <li><strong>正弦＆餘弦定理</strong>：<span class="m">${F("a","sinA")} = ${F("b","sinB")} = ${F("c","sinC")} = 2R</span>；<span class="m">a² = b²+c²−2bc cosA</span>。</li>
+                <li><strong>中線與平行四邊形定理</strong>：<span class="m">AB²+AC² = 2(AM²+BM²)</span>；平行四邊形四邊平方和 = 兩對角線平方和。</li>
+                <li><strong>三角形面積五式</strong>：<span class="m">${F("1","2")}ab sinC = ${SQ("s(s−a)(s−b)(s−c)")} = rs = ${F("1","2")}|${V("a")}×${V("b")}| = ${F("1","2")}|x₁y₂−x₂y₁|</span>。</li>
+                <li><strong>橋樑關係</strong>：<span class="m">(sinθ±cosθ)² = 1 ± 2sinθcosθ</span>；<span class="m">tanθ + ${F("1","tanθ")} = ${F("1","sinθcosθ")}</span>。</li>
+              </ul>
+              <div class="fig">
+                <svg viewBox="0 0 420 132">
+                  <line x1="16" y1="68" x2="132" y2="68" stroke="var(--muted)" stroke-width="1.1"/>
+                  <line x1="74" y1="12" x2="74" y2="122" stroke="var(--muted)" stroke-width="1.1"/>
+                  <circle cx="74" cy="68" r="42" fill="none" stroke="currentColor" stroke-width="1.4"/>
+                  <line x1="74" y1="68" x2="46" y2="37" stroke="var(--crimson)" stroke-width="1.8"/>
+                  <circle cx="46" cy="37" r="3" fill="var(--crimson)"/>
+                  <path d="M 90 68 A 16 16 0 0 0 63 56" fill="none" stroke="var(--mint)" stroke-width="1.5"/>
+                  <text x="86" y="55" fill="var(--mint)" font-size="10">θ</text>
+                  <text x="12" y="28" fill="var(--crimson)" font-size="9.5">(cosθ,sinθ)</text>
+                  <text x="74" y="130" text-anchor="middle" fill="var(--muted)" font-size="10">單位圓 r=1</text>
+                  <g transform="translate(185,62)">
+                    <circle cx="0" cy="0" r="32" fill="none" stroke="currentColor" stroke-opacity="0.45"/>
+                    <line x1="-38" y1="0" x2="38" y2="0" stroke="var(--muted)"/><line x1="0" y1="-38" x2="0" y2="38" stroke="var(--muted)"/>
+                    <text x="13" y="-11" text-anchor="middle" fill="var(--mint)" font-size="14" font-weight="700">+</text>
+                    <text x="-13" y="-11" text-anchor="middle" fill="var(--mint)" font-size="14" font-weight="700">+</text>
+                    <text x="-13" y="19" text-anchor="middle" fill="var(--crimson)" font-size="14" font-weight="700">−</text>
+                    <text x="13" y="19" text-anchor="middle" fill="var(--crimson)" font-size="14" font-weight="700">−</text>
+                    <text x="0" y="56" text-anchor="middle" fill="currentColor" font-size="11" font-weight="700">sinθ</text>
+                  </g>
+                  <g transform="translate(278,62)">
+                    <circle cx="0" cy="0" r="32" fill="none" stroke="currentColor" stroke-opacity="0.45"/>
+                    <line x1="-38" y1="0" x2="38" y2="0" stroke="var(--muted)"/><line x1="0" y1="-38" x2="0" y2="38" stroke="var(--muted)"/>
+                    <text x="13" y="-11" text-anchor="middle" fill="var(--mint)" font-size="14" font-weight="700">+</text>
+                    <text x="-13" y="-11" text-anchor="middle" fill="var(--crimson)" font-size="14" font-weight="700">−</text>
+                    <text x="-13" y="19" text-anchor="middle" fill="var(--crimson)" font-size="14" font-weight="700">−</text>
+                    <text x="13" y="19" text-anchor="middle" fill="var(--mint)" font-size="14" font-weight="700">+</text>
+                    <text x="0" y="56" text-anchor="middle" fill="currentColor" font-size="11" font-weight="700">cosθ</text>
+                  </g>
+                  <g transform="translate(371,62)">
+                    <circle cx="0" cy="0" r="32" fill="none" stroke="currentColor" stroke-opacity="0.45"/>
+                    <line x1="-38" y1="0" x2="38" y2="0" stroke="var(--muted)"/><line x1="0" y1="-38" x2="0" y2="38" stroke="var(--muted)"/>
+                    <text x="13" y="-11" text-anchor="middle" fill="var(--mint)" font-size="14" font-weight="700">+</text>
+                    <text x="-13" y="-11" text-anchor="middle" fill="var(--crimson)" font-size="14" font-weight="700">−</text>
+                    <text x="-13" y="19" text-anchor="middle" fill="var(--mint)" font-size="14" font-weight="700">+</text>
+                    <text x="13" y="19" text-anchor="middle" fill="var(--crimson)" font-size="14" font-weight="700">−</text>
+                    <text x="0" y="56" text-anchor="middle" fill="currentColor" font-size="11" font-weight="700">tanθ</text>
+                  </g>
+                </svg>
+                <div class="fig-cap">單位圓與三角比象限正負（口訣：一全、二 sin、三 tan、四 cos 為正）</div>
+              </div>`
+          },
+          {
+            id: "s6_2", title: "弧度扇形、和差角、二倍角、三倍角與半角公式",
+            margin: "1 弧度 ≈ <strong>57.3°</strong>！記住 sin3θ = 3sinθ − 4sin³θ、cos3θ = 4cos³θ − 3cosθ，千萬別把前後係數搞反。",
+            body: `
+              <div class="f-strip">
+                <span class="m">π 弧度 = 180°</span>
+                <span class="m">弧長 s = rθ</span>
+                <span class="m">扇形面積 A = ${F("1","2")}r²θ = ${F("1","2")}rs</span>
+              </div>
+              <div class="tbl-wrap"><table>
+                <thead><tr><th>類型</th><th>核心公式（一定要背熟）</th></tr></thead>
+                <tbody>
+                  <tr><td>和差角</td><td>sin(A±B) = sinA cosB ± cosA sinB；cos(A±B) = cosA cosB <strong>∓</strong> sinA sinB（相反！）<br/>tan(A±B) = ${F("tanA ± tanB", "1 ∓ tanA tanB")}</td></tr>
+                  <tr><td>二倍角</td><td>sin2θ = 2sinθcosθ；cos2θ = 2cos²θ−1 = 1−2sin²θ = cos²θ−sin²θ；tan2θ = ${F("2tanθ","1−tan²θ")}</td></tr>
+                  <tr><td>三倍角</td><td>sin3θ = 3sinθ − 4sin³θ；cos3θ = 4cos³θ − 3cosθ</td></tr>
+                  <tr><td>半角</td><td>sin(θ/2) = ±√((1−cosθ)/2)；cos(θ/2) = ±√((1+cosθ)/2)；tan(θ/2) = ${F("sinθ","1+cosθ")}</td></tr>
+                </tbody>
+              </table></div>
+              <div class="fig-grid">
+                <div class="fig">
+                  <svg viewBox="0 0 210 155">
+                    <line x1="20" y1="80" x2="195" y2="80" stroke="var(--muted)" stroke-width="1.1"/>
+                    <line x1="65" y1="15" x2="65" y2="145" stroke="var(--muted)" stroke-width="1.1"/>
+                    <line x1="65" y1="80" x2="140" y2="28" stroke="var(--mint)" stroke-width="2"/>
+                    <line x1="65" y1="80" x2="128" y2="132" stroke="var(--mint)" stroke-width="2"/>
+                    <line x1="140" y1="28" x2="128" y2="132" stroke="var(--crimson)" stroke-width="1.8" stroke-dasharray="4 3"/>
+                    <path d="M 85 66 A 24 24 0 0 1 84 96" fill="none" stroke="var(--crimson)" stroke-width="1.4"/>
+                    <text x="144" y="28" fill="var(--mint)" font-size="10.5" font-weight="700">救(11)</text>
+                    <text x="132" y="138" fill="var(--mint)" font-size="10.5" font-weight="700">船(15)</text>
+                    <text x="90" y="75" fill="var(--crimson)" font-size="9.5">90°+θ</text>
+                    <text x="138" y="88" fill="var(--crimson)" font-size="10.5" font-weight="700">d</text>
+                  </svg>
+                  <div class="fig-cap">船隻救援：夾角 90°+θ 套餘弦定理</div>
+                </div>
+                <div class="fig">
+                  <svg viewBox="0 0 210 155">
+                    <line x1="42" y1="130" x2="195" y2="130" stroke="var(--muted)" stroke-width="1.1"/>
+                    <line x1="42" y1="130" x2="42" y2="16" stroke="var(--muted)" stroke-width="1.1"/>
+                    <polygon points="42,130 165,78 72,30" fill="var(--crimson-soft)" stroke="currentColor" stroke-width="1.6"/>
+                    <line x1="125" y1="78" x2="185" y2="78" stroke="var(--muted)" stroke-dasharray="3 2"/>
+                    <text x="30" y="136" fill="currentColor" font-size="11" font-weight="700">A</text>
+                    <text x="170" y="82" fill="currentColor" font-size="11" font-weight="700">B</text>
+                    <text x="68" y="24" fill="currentColor" font-size="11" font-weight="700">C</text>
+                    <text x="108" y="116" fill="var(--mint)" font-size="10">1000m</text>
+                    <text x="60" y="114" fill="var(--crimson)" font-size="9.5">60°</text>
+                    <text x="135" y="88" fill="var(--crimson)" font-size="9.5">40°</text>
+                    <text x="74" y="48" fill="var(--crimson)" font-size="9.5">80°</text>
+                  </svg>
+                  <div class="fig-cap">方位角測距：內角 60°/40°/80° 套正弦</div>
+                </div>
+              </div>`,
+            examples: ["ex6_1"]
+          },
+          {
+            id: "s6_3", title: "三角圖形變換、方程式對稱根與受限疊合（互動實驗室 5）",
+            margin: "題目若有給定區間 <span class='m'>α ≤ x ≤ β</span>，正餘弦疊合一定要在單位圓上標出 <span class='m'>x+θ</span> 的弧段範圍，看看有沒有掃過波峰 π/2 或波谷 −π/2！",
+            body: `
+              <ul class="pts">
+                <li><strong>對稱性與週期</strong>：<span class="m">sinθ</span> 週期 2π 對稱原點；<span class="m">cosθ</span> 週期 2π 對稱 y 軸；<span class="m">tanθ</span> 週期 π 對稱原點；週期伸縮 <span class="m">y=c·sin(ax+b)+d</span> 週期為 <strong>2π/|a|</strong>。</li>
+                <li><strong>正餘弦疊合</strong>：<span class="m">a sinx + b cosx = ${SQ("a²+b²")} sin(x + θ)</span>，其中 <span class="m">cosθ=${F("a",SQ("a²+b²"))}, sinθ=${F("b",SQ("a²+b²"))}</span>；無範圍限制時 <strong>Max = √(a²+b²)、min = −√(a²+b²)</strong>；<strong>有範圍限制時須畫弧段比端點與波峰／波谷</strong>。</li>
+                <li><strong>波形對稱求根之和</strong>：解 <span class="m">sin(ax+b) = k</span> 求所有解總和時，不必解出單一角度，直接利用成對交點<strong>對稱於波峰或波谷中線</strong>（<span class="m">x₁+x₂ = 2x_中</span>）秒加總！</li>
+              </ul>
+              <div class="lab">
+                <div class="lab-top">
+                  <span class="lab-title">🧪 實驗室 5：y = c·sin(ax + b) + d 波形變換器</span>
+                  <div class="seg">
+                    <button id="l5-m-free" class="on" onclick="setLabMode(5,'free')">自由</button>
+                    <button id="l5-m-t1" onclick="setLabMode(5,'t1')">🎯 任務 1</button>
+                    <button id="l5-m-t2" onclick="setLabMode(5,'t2')">🎯 任務 2</button>
+                  </div>
+                </div>
+                <div class="lab-target-box" id="l5-tbox">
+                  <div id="l5-tdesc"></div>
+                  <div class="lab-target-row"><span class="lab-status" id="l5-tstat"></span><button class="btn on" onclick="verifyLab(5)">驗證目標</button></div>
+                </div>
+                <div class="lab-ctrl">
+                  <label>振幅 c <input type="range" id="l5-rc" min="-3" max="3" step="0.5" value="1" oninput="drawLab5()"><strong id="l5-c">1.0</strong></label>
+                  <label>頻率 a <input type="range" id="l5-ra" min="0.5" max="3" step="0.5" value="1" oninput="drawLab5()"><strong id="l5-a">1.0</strong></label>
+                  <label>相位 b <input type="range" id="l5-rb" min="-3" max="3" step="0.5" value="0" oninput="drawLab5()"><strong id="l5-b">0.0</strong></label>
+                  <label>上下 d <input type="range" id="l5-rd" min="-2" max="2" step="0.5" value="0" oninput="drawLab5()"><strong id="l5-d">0.0</strong></label>
+                </div>
+                <div class="fig"><svg id="l5-svg" viewBox="0 0 360 170"></svg><div class="fig-cap" id="l5-cap"></div></div>
+              </div>`
+          }
+        ]
+      },
+      {
+        num: "07", em: "➡️", title: "平面向量與四心",
+        desc: "向量加減與線性組合區域、面積比神技、內積正射影、柯西不等式、直線參數式、克拉瑪與三角形四心。",
+        intro: "外心求內積、內心用對邊長加權、線性組合區域分清楚三角形跟平行四邊形——混在一起就等著哭吧♡",
+        sections: [
+          {
+            id: "s7_1", title: "向量基礎、線性組合區域、內積、正射影與柯西",
+            twin: 5,
+            margin: "<strong>OP = x OA + y OB</strong>：係數都在 [0,1] 是平行四邊形；再加上 <strong>x+y ≤ 1</strong> 就切一半變三角形！配面積比 α:β:γ 超級好用♡",
+            body: `
+              <ul class="pts">
+                <li><strong>坐標與長度</strong>：<span class="m">${V("AB")} = B − A = (x_B−x_A, y_B−y_A)</span>；<span class="m">|${V("AB")}| = ${SQ("p²+q²")}</span>；<span class="m">${V("AA")} = ${V("0")}</span>（任意方向）；三角不等式 <span class="m">|${V("a")}+${V("b")}| ≤ |${V("a")}|+|${V("b")}|</span>。</li>
+                <li><strong>分點與線性組合區域</strong>：<span class="m">${V("OP")} = x${V("OA")} + y${V("OB")}</span> ⇒ <strong>三點共線</strong>：<span class="m">x+y=1</span>；<strong>平行四邊形</strong>：<span class="m">0≤x≤1, 0≤y≤1</span>；<strong>△OAB 內部</strong>：<span class="m">x≥0, y≥0, x+y≤1</span>；分點 <span class="m">${V("OP")} = ${F("m","m+n")}${V("OB")} + ${F("n","m+n")}${V("OA")}</span>。</li>
+                <li><strong>內點面積比神技</strong>：若 <span class="m">α${V("PA")}+β${V("PB")}+γ${V("PC")}=${V("0")}</span> (<span class="m">α,β,γ&gt;0</span>)，則 <strong>△PBC : △PCA : △PAB = α : β : γ</strong>（線性變換或相似形放大倍數看面積比平方）。</li>
+                <li><strong>內積、正射影與柯西</strong>：<span class="m">${V("a")}·${V("b")} = |${V("a")}||${V("b")}|cosθ = x₁x₂ + y₁y₂</span>（垂直 ⇔ 內積 0）；正射影 = <span class="m">(${F(`${V("a")}·${V("b")}`,`|${V("b")}|²`)})${V("b")}</span>；柯西 <span class="m">(px+qy)² ≤ (p²+q²)(x²+y²)</span>，等號成立 ⇔ <span class="m">${F("p","x")}=${F("q","y")}</span>。</li>
+              </ul>
+              <div class="fig">
+                <svg viewBox="0 0 360 124">
+                  <g transform="translate(22,12)">
+                    <polygon points="15,85 110,85 142,24 47,24" fill="var(--mint-soft)" stroke="var(--mint)" stroke-width="1.4" stroke-dasharray="4 2"/>
+                    <polygon points="15,85 110,85 47,24" fill="var(--crimson-soft)" stroke="var(--crimson)" stroke-width="1.6"/>
+                    <line x1="15" y1="85" x2="110" y2="85" stroke="currentColor" stroke-width="1.8"/>
+                    <line x1="15" y1="85" x2="47" y2="24" stroke="currentColor" stroke-width="1.8"/>
+                    <text x="4" y="96" fill="currentColor" font-size="11" font-weight="700">O</text>
+                    <text x="114" y="94" fill="currentColor" font-size="11" font-weight="700">A</text>
+                    <text x="38" y="17" fill="currentColor" font-size="11" font-weight="700">B</text>
+                    <text x="38" y="72" fill="var(--crimson)" font-size="9.5" font-weight="700">x+y≤1</text>
+                    <text x="92" y="45" fill="var(--mint)" font-size="9.5" font-weight="700">0≤x,y≤1</text>
+                  </g>
+                  <g transform="translate(205,12)">
+                    <polygon points="65,10 10,88 128,88" fill="none" stroke="currentColor" stroke-width="1.5"/>
+                    <line x1="65" y1="10" x2="62" y2="58" stroke="var(--crimson)" stroke-width="1.4"/>
+                    <line x1="10" y1="88" x2="62" y2="58" stroke="var(--crimson)" stroke-width="1.4"/>
+                    <line x1="128" y1="88" x2="62" y2="58" stroke="var(--crimson)" stroke-width="1.4"/>
+                    <circle cx="62" cy="58" r="3" fill="var(--crimson)"/>
+                    <text x="61" y="6" fill="currentColor" font-size="10.5" font-weight="700">A</text>
+                    <text x="0" y="94" fill="currentColor" font-size="10.5" font-weight="700">B</text>
+                    <text x="131" y="94" fill="currentColor" font-size="10.5" font-weight="700">C</text>
+                    <text x="62" y="80" text-anchor="middle" fill="var(--mint)" font-size="10" font-weight="700">α</text>
+                    <text x="86" y="54" fill="var(--mint)" font-size="10" font-weight="700">β</text>
+                    <text x="38" y="54" fill="var(--mint)" font-size="10" font-weight="700">γ</text>
+                  </g>
+                </svg>
+                <div class="fig-cap">左：斜坐標線性組合區域（紅=三角形、綠=平行四邊形）｜右：αPA+βPB+γPC=0 對應面積比 α:β:γ</div>
+              </div>`,
+            examples: ["ex7_3"]
+          },
+          {
+            id: "s7_2", title: "直線參數式、二階行列式與克拉瑪公式",
+            twin: 4,
+            margin: "注意 Δx 是把「<strong>第一行 (x 係數) 換成常數行 c</strong>」，Δy 才是換第二行！兩行換反還敢說自己背過克拉瑪♡",
+            body: `
+              <div class="f-grid">
+                <div class="f-box"><div class="f-label">直線參數式＆法向量式</div>過 (p,q)、方向 (a,b)：<br/>${SYS(["x = p + at", "y = q + bt"])} , t∈ℝ<br/>法向量 (a,b)：<span class="m">a(x−p)+b(y−q)=0</span></div>
+                <div class="f-box"><div class="f-label">二階行列式與克拉瑪</div><span class="m">${D2("a","b","c","d")} = ad − bc</span><br/><span class="m">Δ = ${D2("a₁","b₁","a₂","b₂")}</span>，<span class="m">Δx = ${D2("c₁","b₁","c₂","b₂")}</span>，<span class="m">Δy = ${D2("a₁","c₁","a₂","c₂")}</span><br/><span class="m">x = ${F("Δx","Δ")}, y = ${F("Δy","Δ")}</span></div>
+              </div>`
+          },
+          {
+            id: "s7_3", title: "三角形四心（重心、內心、外心、垂心）終極總整",
+            margin: "外心求 <strong>AO·AB = AB²/2</strong> 超級常考，因為 O 在 AB 中垂線上，投影長剛好是一半！背起來五秒鐘出答案♡",
+            body: `
+              <div class="tbl-wrap"><table>
+                <thead><tr><th>四心</th><th>幾何定義</th><th>向量 / 核心必考公式</th></tr></thead>
+                <tbody>
+                  <tr><td><strong>重心 G</strong></td><td>三中線交點（2:1）</td><td><span class="m">G(${F("x₁+x₂+x₃","3")}, ${F("y₁+y₂+y₃","3")})</span>；<span class="m">${V("OG")} = ${F("1","3")}(${V("OA")}+${V("OB")}+${V("OC")})</span>；<span class="m">${V("GA")}+${V("GB")}+${V("GC")}=${V("0")}</span></td></tr>
+                  <tr><td><strong>內心 I</strong></td><td>三角平分線交點</td><td><span class="m">${V("OI")} = ${F("a","a+b+c")}${V("OA")} + ${F("b","a+b+c")}${V("OB")} + ${F("c","a+b+c")}${V("OC")}</span>；<span class="m">Δ = rs</span></td></tr>
+                  <tr><td><strong>外心 O</strong></td><td>三中垂線交點</td><td><span class="m">${V("AO")}·${V("AB")} = ${F("AB²","2")}</span>， <span class="m">${V("AO")}·${V("AC")} = ${F("AC²","2")}</span>；<span class="m">${F("a","sinA")}=2R</span></td></tr>
+                  <tr><td><strong>垂心 H</strong></td><td>三高交點</td><td><span class="m">${V("AH")}·${V("AB")} = ${V("AH")}·${V("AC")} = ${V("AB")}·${V("AC")}</span></td></tr>
+                </tbody>
+              </table></div>
+              <div class="fig">
+                <svg viewBox="0 0 440 120">
+                  <g transform="translate(8,8)">
+                    <polygon points="46,10 10,84 88,84" fill="none" stroke="currentColor" stroke-width="1.5"/>
+                    <line x1="46" y1="10" x2="49" y2="84" stroke="var(--mint)" stroke-width="1.2"/>
+                    <line x1="10" y1="84" x2="67" y2="47" stroke="var(--mint)" stroke-width="1.2"/>
+                    <line x1="88" y1="84" x2="28" y2="47" stroke="var(--mint)" stroke-width="1.2"/>
+                    <circle cx="48" cy="59" r="3" fill="var(--crimson)"/>
+                    <text x="53" y="57" fill="var(--crimson)" font-size="10.5" font-weight="700">G</text>
+                    <text x="48" y="102" text-anchor="middle" fill="var(--muted)" font-size="10">重心(三中線 2:1)</text>
+                  </g>
+                  <g transform="translate(116,8)">
+                    <polygon points="46,10 10,84 88,84" fill="none" stroke="currentColor" stroke-width="1.5"/>
+                    <circle cx="48" cy="61" r="22.5" fill="none" stroke="var(--mint)" stroke-dasharray="3 2" stroke-width="1.3"/>
+                    <line x1="46" y1="10" x2="48" y2="61" stroke="var(--muted)" stroke-width="1"/>
+                    <line x1="10" y1="84" x2="48" y2="61" stroke="var(--muted)" stroke-width="1"/>
+                    <line x1="88" y1="84" x2="48" y2="61" stroke="var(--muted)" stroke-width="1"/>
+                    <circle cx="48" cy="61" r="3" fill="var(--crimson)"/>
+                    <text x="54" y="60" fill="var(--crimson)" font-size="10.5" font-weight="700">I</text>
+                    <text x="48" y="102" text-anchor="middle" fill="var(--muted)" font-size="10">內心(角平分＋內切圓)</text>
+                  </g>
+                  <g transform="translate(226,8)">
+                    <circle cx="49" cy="56" r="46" fill="none" stroke="var(--mint)" stroke-dasharray="3 2" stroke-width="1.2"/>
+                    <polygon points="46,10 12,84 86,84" fill="none" stroke="currentColor" stroke-width="1.5"/>
+                    <line x1="49" y1="84" x2="49" y2="56" stroke="var(--crimson)" stroke-width="1.2"/>
+                    <rect x="49" y="78" width="6" height="6" fill="none" stroke="var(--crimson)"/>
+                    <circle cx="49" cy="56" r="3" fill="var(--crimson)"/>
+                    <text x="55" y="54" fill="var(--crimson)" font-size="10.5" font-weight="700">O</text>
+                    <text x="49" y="102" text-anchor="middle" fill="var(--muted)" font-size="10">外心(中垂線＋外接圓)</text>
+                  </g>
+                  <g transform="translate(336,8)">
+                    <polygon points="40,10 10,84 88,84" fill="none" stroke="currentColor" stroke-width="1.5"/>
+                    <line x1="40" y1="10" x2="40" y2="84" stroke="var(--mint)" stroke-width="1.2"/>
+                    <line x1="88" y1="84" x2="23" y2="53" stroke="var(--mint)" stroke-width="1.2"/>
+                    <rect x="40" y="78" width="6" height="6" fill="none" stroke="var(--mint)"/>
+                    <circle cx="40" cy="61" r="3" fill="var(--crimson)"/>
+                    <text x="46" y="59" fill="var(--crimson)" font-size="10.5" font-weight="700">H</text>
+                    <text x="48" y="102" text-anchor="middle" fill="var(--muted)" font-size="10">垂心(三高交點)</text>
+                  </g>
+                </svg>
+                <div class="fig-cap">三角形四心幾何結構一覽（重心 G・內心 I・外心 O・垂心 H）</div>
+              </div>`,
+            examples: ["ex7_1", "ex7_2"]
+          }
+        ]
+      },
+      {
+        num: "08", em: "🧊", title: "空間概念與空間向量",
+        desc: "線面位置、三垂線定理、正四面體五寶、長方體建系模型、外積、平行六面體與四面體體積及空間柯西。",
+        intro: "看到「三個兩兩互相垂直的向量」就立刻想像長方體！還有平行六面體體積就是三階行列式絕對值，別傻傻算底面積乘高了♡",
+        sections: [
+          {
+            id: "s8_1", title: "決定平面、空間位置、三垂線定理與投影面積",
+            margin: "「不共線三點」、「一直線與線外一點」、「兩相交線」、「兩平行線」才能決定唯一平面；<strong>兩歪斜線不行</strong>！",
+            body: `
+              <ul class="pts">
+                <li><strong>空間兩直線關係</strong>：相交、平行、重合（以上共面）、<strong>歪斜</strong>（不共面、不平行、不相交）。</li>
+                <li><strong>直線垂直平面</strong>：若 <span class="m">L ⊥ 平面 E</span> 於 A，則 L 垂直 E 上<strong>所有過 A 的直線</strong>（實戰只需檢驗垂直兩條不平行線即可）。</li>
+                <li><strong>三垂線定理</strong>：若 <span class="m">AB ⊥ E</span> 且 E 上有 <span class="m">BC ⊥ L</span>，則必有 <strong>AC ⊥ L</strong>（兩垂直推第三垂直）。</li>
+                <li><strong>投影面積</strong>：平面 E₁ 上面積 A 的圖形，垂直投影到夾角 θ 的平面 E₂，投影面積 = <strong>A |cosθ|</strong>。</li>
+              </ul>
+              <div class="fig">
+                <svg viewBox="0 0 320 135">
+                  <polygon points="30,115 95,62 290,62 225,115" fill="var(--crimson-soft)" stroke="currentColor" stroke-width="1.3"/>
+                  <line x1="85" y1="104" x2="225" y2="74" stroke="var(--mint)" stroke-width="2"/>
+                  <line x1="185" y1="18" x2="185" y2="96" stroke="currentColor" stroke-width="1.6"/>
+                  <line x1="185" y1="96" x2="152" y2="90" stroke="var(--crimson)" stroke-width="1.6"/>
+                  <line x1="185" y1="18" x2="152" y2="90" stroke="var(--crimson)" stroke-width="1.8" stroke-dasharray="4 2"/>
+                  <text x="192" y="22" fill="currentColor" font-size="12" font-weight="700">A</text>
+                  <text x="192" y="102" fill="currentColor" font-size="12" font-weight="700">B</text>
+                  <text x="140" y="88" fill="var(--crimson)" font-size="12" font-weight="700">C</text>
+                  <text x="232" y="76" fill="var(--mint)" font-size="12" font-weight="700">L</text>
+                  <text x="255" y="106" fill="currentColor" font-size="11">E</text>
+                </svg>
+                <div class="fig-cap">三垂線定理：AB ⊥ E 且 BC ⊥ L ⇒ AC ⊥ L</div>
+              </div>`,
+            examples: ["ex8_2"]
+          },
+          {
+            id: "s8_2", title: "長方體建系、正四面體五寶與可旋轉 3D 線框檢視器",
+            margin: "遇到「空間三個兩兩互相垂直的向量」就直接拿它們當坐標軸看成<strong>長方體</strong>！對角線平方和與體積瞬間秒算♡",
+            body: `
+              <div class="f-grid">
+                <div class="f-box"><div class="f-label">長方體模型＆錐體體積</div>三兩兩垂直向量張成長方體：<br/>對角線 = <span class="m">${SQ("a²+b²+c²")}</span>；正方體 = <span class="m">√3 k</span><br/>錐體體積 = <strong>1/3 × 底面積 × 高</strong></div>
+                <div class="f-box"><div class="f-label">正四面體（稜長 a）必背五寶</div>兩面角 <span class="m">cosθ = <strong>${F("1","3")}</strong></span>｜高 <span class="m">h = <strong>${F("√6","3")}a</strong></span><br/>體積 <span class="m">V = <strong>${F("√2","12")}a³</strong></span><br/>外接球 R = <span class="m"><strong>${F("√6","4")}a</strong></span>｜內切球 r = <span class="m"><strong>${F("√6","12")}a</strong></span></div>
+              </div>
+              <div class="lab">
+                <div class="lab-top">
+                  <span class="lab-title">🧊 互動 3D 線框檢視器（滑鼠／手指直接拖曳旋轉）</span>
+                  <div class="seg">
+                    <button id="l3d-m-tetra" class="on" onclick="setL3DMode('tetra')">正四面體五寶</button>
+                    <button id="l3d-m-perp" onclick="setL3DMode('perp')">三垂線定理</button>
+                    <button onclick="resetL3D(0.55,0.36)">重置視角</button>
+                    <button onclick="resetL3D(0,1.45)">俯視</button>
+                  </div>
+                </div>
+                <div class="fig tall"><svg id="l3d-svg" class="svg-3d" viewBox="0 0 360 220"></svg><div class="fig-cap" id="l3d-cap"></div></div>
+              </div>`
+          },
+          {
+            id: "s8_3", title: "空間內積、外積、平行六面體體積與空間柯西",
+            twin: 6,
+            margin: "<strong>平行六面體體積 = |det(a,b,c)|</strong>、<strong>四面體體積 = 1/6 |det|</strong>、<strong>三向量共面 ⇔ det = 0</strong>！這組幾何意義必背到滾瓜爛熟♡",
+            body: `
+              <ul class="pts">
+                <li><strong>內積與空間柯西</strong>：<span class="m">${V("a")}·${V("b")} = x₁x₂+y₁y₂+z₁z₂ = |${V("a")}||${V("b")}|cosθ</span>；空間柯西 <span class="m">(a₁x+a₂y+a₃z)² ≤ (a₁²+a₂²+a₃²)(x²+y²+z²)</span>，等號成立 ⇔ <span class="m">${F("a₁","x")}=${F("a₂","y")}=${F("a₃","z")}</span>。</li>
+                <li><strong>外積與平行四邊形面積</strong>：<span class="m">${V("a")}×${V("b")} = (${D2("y₁","z₁","y₂","z₂")}, ${D2("z₁","x₁","z₂","x₂")}, ${D2("x₁","y₁","x₂","y₂")})</span>；大小 <span class="m">|${V("a")}×${V("b")}| = |${V("a")}||${V("b")}|sinθ</span>；反對稱 <span class="m">${V("a")}×${V("b")} = −${V("b")}×${V("a")}</span>；平行 ⇔ <span class="m">${V("a")}×${V("b")} = ${V("0")}</span>。</li>
+                <li><strong>三階行列式與平行六面體體積</strong>：三向量 <span class="m">${V("a")},${V("b")},${V("c")}</span> 張成的<strong>平行六面體體積</strong> = <span class="m">|(${V("a")}×${V("b")})·${V("c")}| = |det(${V("a")},${V("b")},${V("c")})|</span>；同三向量張成的<strong>四面體體積</strong> = <strong>${F("1","6")}|det|</strong>；<strong>三向量共面 ⇔ det = 0</strong>。</li>
+              </ul>
+              <div class="fig">
+                <svg viewBox="0 0 320 130">
+                  <polygon points="75,98 180,98 228,74 123,74" fill="var(--mint-soft)" stroke="currentColor" stroke-width="1.3"/>
+                  <polygon points="105,34 210,34 258,10 153,10" fill="var(--crimson-soft)" stroke="currentColor" stroke-width="1.3"/>
+                  <line x1="75" y1="98" x2="105" y2="34" stroke="var(--crimson)" stroke-width="2"/>
+                  <line x1="180" y1="98" x2="210" y2="34" stroke="currentColor" stroke-width="1.3"/>
+                  <line x1="228" y1="74" x2="258" y2="10" stroke="currentColor" stroke-width="1.3"/>
+                  <line x1="123" y1="74" x2="153" y2="10" stroke="var(--muted)" stroke-dasharray="3 2"/>
+                  <line x1="75" y1="98" x2="180" y2="98" stroke="var(--mint)" stroke-width="2"/>
+                  <line x1="75" y1="98" x2="123" y2="74" stroke="var(--mint)" stroke-width="2"/>
+                  <text x="128" y="114" fill="var(--mint)" font-size="11" font-weight="700">a</text>
+                  <text x="90" y="80" fill="var(--mint)" font-size="11" font-weight="700">b</text>
+                  <text x="77" y="58" fill="var(--crimson)" font-size="11" font-weight="700">c</text>
+                  <text x="200" y="114" fill="var(--muted)" font-size="10">V = |(a×b)·c| = |det|</text>
+                </svg>
+                <div class="fig-cap">三階行列式絕對值 = 平行六面體體積；四面體體積再除以 6</div>
+              </div>`,
+            examples: ["ex8_1", "ex8_3"]
+          }
+        ]
+      },
+      {
+        num: "09", em: "✈️", title: "空間中的平面與直線",
+        desc: "法向量與平面式、平面截距式、點面距與投影點、角平分面、直線與平面位置判定、交線方向、平面系與兩歪斜線求距。",
+        intro: "空間裡「一條方程式」是平面不是直線！要找兩平面交線的方向向量，把兩個法向量做外積 n₁×n₂ 就出來了♡",
+        sections: [
+          {
+            id: "s9_1", title: "平面方程式、截距式、夾角、點面距與角平分面",
+            twin: 1,
+            margin: "平面法向量 <span class='m'>(a,b,c)</span> 垂直於整個平面；兩平面 <strong>E₁, E₂ 的角平分面</strong>滿足點到兩面等距 d₁ = d₂，取 ± 號剛好得到兩個互相垂直的角平分面！",
+            body: `
+              <div class="f-grid">
+                <div class="f-box"><div class="f-label">法向量＆平面截距式</div>法向量 <span class="m">(a,b,c)</span>＋一點決定平面 <span class="m">ax+by+cz=d</span><br/>截距式：<span class="m">${F("x","p")}+${F("y","q")}+${F("z","r")}=1</span>；四面體體積 = <span class="m"><strong>${F("|pqr|","6")}</strong></span></div>
+                <div class="f-box"><div class="f-label">兩面平行＆夾角＆點面距</div>平行：<span class="m">${F("a₁","a₂")}=${F("b₁","b₂")}=${F("c₁","c₂")}≠${F("d₁","d₂")}</span><br/>夾角：<span class="m">cosθ = ± ${F(`${V("n₁")}·${V("n₂")}`,`|${V("n₁")}||${V("n₂")}|`)}</span><br/>點面距：<span class="m">d(K,E) = ${F("|ap+bq+cr−d|",SQ("a²+b²+c²"))}</span></div>
+              </div>
+              <ul class="pts">
+                <li><strong>點到面求投影點 K'</strong>：過 K(p,q,r) 沿法向量 (a,b,c) 寫直線參數式 <span class="m">x=p+at, y=q+bt, z=r+ct</span>，代回平面解出 t 即得投影點 K'；對稱點則為 <strong>2K' − K</strong>。</li>
+                <li><strong>兩平面角平分面</strong>：由 <span class="m">${F("|a₁x+b₁y+c₁z−d₁|",SQ("a₁²+b₁²+c₁²"))} = ${F("|a₂x+b₂y+c₂z−d₂|",SQ("a₂²+b₂²+c₂²"))}</span> 去絕對值取 ± 號，得兩張互相垂直的角平分面。</li>
+              </ul>`,
+            examples: ["ex9_1"]
+          },
+          {
+            id: "s9_2", title: "空間直線、線面關係、交線平面系與兩線求距",
+            margin: "要找兩平面交線，先算方向向量 <strong>v = n₁ × n₂</strong> 再隨便令一個坐標為 0 找交線上的一點！平面系 E₁+kE₂=0 記得檢查漏網的 E₂♡",
+            body: `
+              <ul class="pts">
+                <li><strong>直線參數式＆比例式</strong>：過點 (p,q,r)、方向向量 (a,b,c) ⇒ ${SYS(["x = p + at", "y = q + bt", "z = r + ct"])} (t∈ℝ) ⇔ 比例式 <span class="m">${F("x−p","a")} = ${F("y−q","b")} = ${F("z−r","c")}</span>（若某分量為 0 則直接寫成該坐標為常數）。</li>
+                <li><strong>直線與平面關係判定</strong>：將直線參數式代入平面整理成 <span class="m">A t = B</span> ⇒ <strong>A ≠ 0</strong> 交於一點；<strong>A = 0, B = 0</strong> 直線在平面上；<strong>A = 0, B ≠ 0</strong> 直線平行平面。</li>
+                <li><strong>兩面交線＆平面系</strong>：兩面交線方向向量 <strong>v = n₁ × n₂</strong>；過交線之平面系可設為 <strong>E₁ + k(E₂) = 0</strong>（k=0 得 E₁，但無法表示 E₂ 本身）。</li>
+                <li><strong>兩線求距（平行 or 歪斜）</strong>：① 平行線：在 L₁ 定一點、L₂ 設參數動點，用距離公式配方求 min；② 歪斜線：公垂方向 <span class="m">${V("n")} = ${V("v₁")}×${V("v₂")}</span>，距離 = <span class="m">${F(`|${V("P₁P₂")}·${V("n")}|`, `|${V("n")}|`)}</span>。</li>
+              </ul>`,
+            examples: ["ex9_2"]
+          }
+        ]
+      },
+      {
+        num: "10", em: "🎲", title: "排列組合、機率與期望值",
+        desc: "取捨排容原理、排列組合與重複組合、二項式定理、古典與條件機率、貝氏樹狀圖、獨立事件與數學期望值。",
+        intro: "排列組合最怕重複算或漏算！還有期望值具有「線性性質 E(X+Y)=E(X)+E(Y)」，不放回照樣能拆開加，懂了直接少算十分鐘♡",
+        sections: [
+          {
+            id: "s10_1", title: "計數原理、排列組合、重複組合與二項式定理",
+            margin: "分不清 <strong>P、C、H</strong> 就問兩句：① <strong>要排順序嗎？</strong>（要→P、不要→C）；② <strong>同類可重複拿嗎？</strong>（可以→H）。正難則反用扣的永遠最快♡",
+            body: `
+              <div class="f-grid">
+                <div class="f-box"><div class="f-label">排列 P 與同物排列</div><span class="m">Pⁿₖ = ${F("n!","(n−k)!")}</span><br/>同物排列：<span class="m">${F("n!","a! b! c!")}</span>（相鄰綁一起、不相鄰用插空隙！）</div>
+                <div class="f-box"><div class="f-label">組合 C 與巴斯卡定理</div><span class="m">Cⁿₖ = ${F("n!","k!(n−k)!")} = Cⁿₙ₋ₖ</span><br/>巴斯卡：<span class="m">Cⁿₖ + Cⁿₖ₋₁ = Cⁿ⁺¹ₖ</span></div>
+                <div class="f-box"><div class="f-label">重複組合 H（非負整數解）</div><span class="m">x₁+⋯+xₙ = k</span> 非負整數解：<br/><strong>Hⁿₖ = Cⁿ⁺ᵏ⁻¹ₖ</strong>（正整數解先各發 1 個再算）</div>
+                <div class="f-box"><div class="f-label">取捨（排容）＆二項式定理</div><span class="m">|A∪B∪C| = Σ|A| − Σ|A∩B| + |A∩B∩C|</span><br/><span class="m">(x+y)ⁿ = Σ Cⁿₖ xⁿ⁻ᵏ yᵏ</span>（係數和 = <strong>2ⁿ</strong>）</div>
+              </div>`
+          },
+          {
+            id: "s10_2", title: "條件機率、貝氏樹狀圖、獨立事件與數學期望值",
+            margin: "<strong>期望值線性性質 E(aX+b) = aE(X)+b、E(X+Y) = E(X)+E(Y)</strong> 無論獨不獨立都成立！至於三事件獨立，除了三交集相乘還必須「兩兩獨立」喔♡",
+            body: `
+              <div class="f-grid">
+                <div class="f-box"><div class="f-label">條件機率＆乘法公式</div><span class="m">P(A|B) = ${F("P(A∩B)","P(B)")}</span>（B 發生下 A 的機率）<br/><span class="m">P(A∩B) = P(A)P(B|A) = P(B)P(A|B)</span></div>
+                <div class="f-box"><div class="f-label">獨立事件＆樹狀圖原則</div>兩事件獨立 ⇔ <span class="m">P(A∩B) = P(A)·P(B)</span><br/>貝氏樹狀圖：<strong>每個分叉上下總和必為 1</strong>（x 與 1−x）</div>
+                <div class="f-box"><div class="f-label">數學期望值（公平價格）</div><span class="m">E(X) = Σ xᵢ · P(X = xᵢ)</span><br/>線性性質：<strong>E(aX+b) = aE(X)+b</strong>；<strong>E(X+Y) = E(X)+E(Y)</strong></div>
+                <div class="f-box"><div class="f-label">二項分布與常見策略模型</div>成功機率 p 做 n 次獨立試驗：<br/>成功次數期望值 = <strong>np</strong>（單次成功期望值為 p）</div>
+              </div>
+              <div class="fig">
+                <svg viewBox="0 0 360 135">
+                  <circle cx="28" cy="68" r="3.5" fill="currentColor"/>
+                  <line x1="31" y1="68" x2="132" y2="32" stroke="var(--mint)" stroke-width="1.6"/>
+                  <line x1="31" y1="68" x2="132" y2="104" stroke="var(--muted)" stroke-width="1.6"/>
+                  <text x="74" y="42" fill="var(--mint)" font-size="11" font-weight="700">x</text>
+                  <text x="68" y="102" fill="var(--muted)" font-size="11">1−x</text>
+                  <text x="138" y="36" fill="currentColor" font-size="11" font-weight="700">A</text>
+                  <text x="138" y="108" fill="currentColor" font-size="11" font-weight="700">A'</text>
+                  <line x1="154" y1="32" x2="255" y2="16" stroke="var(--crimson)" stroke-width="1.7"/>
+                  <line x1="154" y1="32" x2="255" y2="48" stroke="var(--muted)" stroke-width="1.3"/>
+                  <text x="200" y="18" fill="var(--crimson)" font-size="10">P(B|A)</text>
+                  <text x="200" y="51" fill="var(--muted)" font-size="10">1−P(B|A)</text>
+                  <text x="262" y="20" fill="var(--crimson)" font-size="10.5" font-weight="700">A∩B（分子）</text>
+                  <text x="262" y="52" fill="var(--muted)" font-size="10">A∩B'</text>
+                  <line x1="154" y1="104" x2="255" y2="88" stroke="var(--crimson)" stroke-width="1.5" stroke-dasharray="4 2"/>
+                  <line x1="154" y1="104" x2="255" y2="120" stroke="var(--muted)" stroke-width="1.3"/>
+                  <text x="200" y="90" fill="var(--crimson)" font-size="10">P(B|A')</text>
+                  <text x="200" y="123" fill="var(--muted)" font-size="10">1−P(B|A')</text>
+                  <text x="262" y="92" fill="var(--crimson)" font-size="10.5">A'∩B</text>
+                  <text x="262" y="124" fill="var(--muted)" font-size="10">A'∩B'</text>
+                </svg>
+                <div class="fig-cap">貝氏樹狀圖：同點分叉和必為 1；P(A|B) = 紅實線 ÷ (紅實線 + 紅虛線)</div>
+              </div>`,
+            examples: ["ex10_1", "ex10_3"]
+          }
+        ]
+      },
+      {
+        num: "11", em: "🧮", title: "矩陣、列運算與線性變換",
+        desc: "增廣矩陣與高斯消去法、三元聯立幾何意義、矩陣乘法陷阱與反矩陣、轉移矩陣穩定態與四大 2D 線性變換。",
+        intro: "矩陣沒有交換律、沒有消去律，AB = O 也不代表 A = O 或 B = O！還有 det(kA) 要平方，別再漏次方了♡",
+        sections: [
+          {
+            id: "s11_1", title: "高斯消去法、三元聯立、矩陣乘法陷阱與穩定狀態",
+            margin: "轉移矩陣（馬可夫鏈）兩大特徵：① 元素皆 <strong>≥ 0</strong>；② <strong>每一「行 (直行)」總和必為 1</strong>！問長期穩定狀態直接解 <strong>AX = X</strong>♡",
+            body: `
+              <ul class="pts">
+                <li><strong>高斯消去法（基本列運算）</strong>：對增廣矩陣做①兩列互換、②某列乘非零常數、③某列倍數加到另一列，解集合不變；化簡後若出現 <code>[0 0 0 | c≠0]</code> 表<strong>無解</strong>，出現整列為 0 表<strong>無限多解</strong>。</li>
+                <li><strong>三元一次聯立（空間三平面）</strong>：係數行列式 <span class="m">Δ ≠ 0</span> ⇒ <strong>恰有一解（交於一點）</strong>；<span class="m">Δ = 0</span> ⇒ <strong>無解</strong>（如三平行、兩平行交一、三面圍成三角柱）或<strong>無限多解</strong>（交於一直線或重合）。</li>
+                <li><strong>矩陣乘法＆三大必考陷阱</strong>：<span class="m">${M2("a","b","c","d")}${M2("x","z","y","t")} = ${M2("ax+by","az+bt","cx+dy","cz+dt")}</span>；① <strong>無交換律</strong>：<span class="m">AB ≠ BA</span>，故 <span class="m">(A+B)² = A²+AB+BA+B²</span>；② <strong>無消去律</strong>：<span class="m">AB = O</span> 不代表 <span class="m">A=O</span> 或 <span class="m">B=O</span>（除非 A 可逆）；③ 反矩陣存在 ⇔ <span class="m">det(A) ≠ 0</span>，公式 <span class="m">A⁻¹ = ${F("1","det(A)")}${M2("s","−q","−r","p")}</span>（主換副變號）。</li>
+                <li><strong>行列式＆面積變換</strong>：<span class="m">det(AB) = det(A)·det(B)</span>；二階 <span class="m">det(kA) = <strong>k² det(A)</strong></span>；<strong>新面積 = 原面積 × |det(A)|</strong>。</li>
+                <li><strong>遞迴與轉移矩陣（馬可夫鏈）</strong>：${SYS(["aₙ₊₁ = p aₙ + q bₙ", "bₙ₊₁ = r aₙ + s bₙ"])} ⇒ <span class="m">Xₙ = Aⁿ X₀</span>；機率轉移矩陣<strong>每直行和 = 1</strong>、元素皆非負，長期穩定狀態滿足 <strong>AX = X</strong>（搭配元素和為 1 求解）。</li>
+              </ul>
+              <div class="fig">
+                <svg viewBox="0 0 390 116">
+                  <g transform="translate(12,8)">
+                    <polygon points="10,74 34,54 102,54 78,74" fill="var(--mint-soft)" stroke="currentColor" stroke-width="1.2"/>
+                    <polygon points="34,14 78,14 78,78 34,78" fill="none" stroke="currentColor" stroke-width="1.2"/>
+                    <polygon points="22,22 88,40 88,82 22,64" fill="var(--crimson-soft)" stroke="currentColor" stroke-width="1.2"/>
+                    <circle cx="56" cy="54" r="3.5" fill="var(--crimson)"/>
+                    <text x="56" y="98" text-anchor="middle" fill="var(--mint)" font-size="10" font-weight="700">恰有一解 (Δ≠0)</text>
+                  </g>
+                  <g transform="translate(142,8)">
+                    <line x1="56" y1="10" x2="56" y2="82" stroke="var(--crimson)" stroke-width="2.2"/>
+                    <polygon points="56,14 98,28 98,74 56,66" fill="var(--crimson-soft)" stroke="currentColor" stroke-width="1.2"/>
+                    <polygon points="56,14 14,26 14,72 56,66" fill="var(--mint-soft)" stroke="currentColor" stroke-width="1.2"/>
+                    <polygon points="56,22 86,58 86,84 56,74" fill="none" stroke="currentColor" stroke-width="1.2"/>
+                    <text x="56" y="98" text-anchor="middle" fill="var(--amber)" font-size="10" font-weight="700">交一直線 (Δ=0 無限多)</text>
+                  </g>
+                  <g transform="translate(272,8)">
+                    <polygon points="16,32 40,16 102,16 78,32" fill="var(--crimson-soft)" stroke="currentColor" stroke-width="1.2"/>
+                    <polygon points="16,54 40,38 102,38 78,54" fill="var(--mint-soft)" stroke="currentColor" stroke-width="1.2"/>
+                    <polygon points="16,76 40,60 102,60 78,76" fill="none" stroke="currentColor" stroke-width="1.2"/>
+                    <text x="56" y="98" text-anchor="middle" fill="var(--crimson)" font-size="10" font-weight="700">三平面平行 (Δ=0 無解)</text>
+                  </g>
+                </svg>
+                <div class="fig-cap">空間三平面相交三大經典幾何意義（Δ ≠ 0 必交一點；Δ = 0 須進一步區分無限多解或無解）</div>
+              </div>`,
+            examples: ["ex10_2", "ex11_1"]
+          },
+          {
+            id: "s11_2", title: "四大 2D 線性變換矩陣（互動實驗室 6）",
+            margin: "合成變換「先做 A 再做 B」要寫成 <strong>BA（由右往左乘！）</strong>，而且連續鏡射兩次等同一次<strong>旋轉 2(θ₂−θ₁)</strong>，別再寫反順序了♡",
+            body: `
+              <div class="tbl-wrap"><table>
+                <thead><tr><th>線性變換</th><th>矩陣形式</th><th>det(A) 與幾何意義</th></tr></thead>
+                <tbody>
+                  <tr><td>旋轉（逆時針 θ）</td><td>${M2("cosθ","−sinθ","sinθ","cosθ")}</td><td>det = +1（順時針把 − 號移到左下；連續旋轉角度直接相加）</td></tr>
+                  <tr><td>鏡射（對直線傾角 θ）</td><td>${M2("cos2θ","sin2θ","sin2θ","−cos2θ")}</td><td>det = −1（反轉方向、面積不變；連做兩次鏡射 = 旋轉）</td></tr>
+                  <tr><td>正射影（到直線傾角 θ）</td><td>${M2("cos²θ","sinθcosθ","sinθcosθ","sin²θ")}</td><td>det = 0（整個平面壓成一條線，滿足 A² = A）</td></tr>
+                  <tr><td>伸縮（x 伸 a, y 伸 b）</td><td>${M2("a","0","0","b")}</td><td>det = ab（面積變 |ab| 倍）</td></tr>
+                  <tr><td>推移（沿 x / 沿 y）</td><td>${M2("1","k","0","1")} / ${M2("1","0","k","1")}</td><td>det = +1（水平推 x'=x+ky；鉛直推 y'=y+kx，面積不變！）</td></tr>
+                </tbody>
+              </table></div>
+              <div class="lab">
+                <div class="lab-top">
+                  <span class="lab-title">🧪 實驗室 6：2D 矩陣線性變換視覺器</span>
+                  <div class="seg">
+                    <button id="l6-m-free" class="on" onclick="setLabMode(6,'free')">自由</button>
+                    <button id="l6-m-t1" onclick="setLabMode(6,'t1')">🎯 任務 1</button>
+                    <button id="l6-m-t2" onclick="setLabMode(6,'t2')">🎯 任務 2</button>
+                  </div>
+                </div>
+                <div class="lab-target-box" id="l6-tbox">
+                  <div id="l6-tdesc"></div>
+                  <div class="lab-target-row"><span class="lab-status" id="l6-tstat"></span><button class="btn on" onclick="verifyLab(6)">驗證目標</button></div>
+                </div>
+                <div class="lab-ctrl">
+                  <div class="seg">
+                    <button class="on" onclick="setL6Type('rot',this)">旋轉</button>
+                    <button onclick="setL6Type('ref',this)">鏡射</button>
+                    <button onclick="setL6Type('proj',this)">正射影</button>
+                    <button onclick="setL6Type('scale',this)">伸縮</button>
+                    <button onclick="setL6Type('shx',this)">x 推移</button>
+                    <button onclick="setL6Type('shy',this)">y 推移</button>
+                  </div>
+                  <label>參數 <input type="range" id="l6-r" min="-180" max="180" step="15" value="45" oninput="drawLab6()"><strong id="l6-v">45°</strong></label>
+                </div>
+                <div class="fig"><svg id="l6-svg" viewBox="-130 -90 260 180"></svg><div class="fig-cap" id="l6-cap"></div></div>
+              </div>`
+          }
+        ]
+      }
+    ];
+
+    // ================= 33 PURE-CONCEPT QUIZ (3 PER CHAPTER) =================
+    const QUIZ = [
+      // CH 01
+      { id:"q1_1", ch:0, q:"1. 下列哪個條件能保證最簡分數 b/a 必為有限小數？", opts:["分母 a 只含質因數 2 或 5","分子 b 只含質因數 2 或 5","a 是偶數","a, b 皆為質數"], ans:0, ok:"嗯哼，這題沒錯算你基本常識過關。", bad:"看分母不是分子啦雜魚♡ 分子再漂亮，分母有個 3 一樣循環到天荒地老。" },
+      { id:"q1_2", ch:0, q:"2. 關於 f(x) = |x−1| + |x−4| + |x−10| 的最小值發生處，下列何者正確？", opts:["x = 5（平均數）","x = 4（折點中位數）","x = 1 到 10 皆可","無最小值"], ans:1, ok:"算你聰明，知道三項以上直接抓中位數折點。", bad:"還在算平均數？折線最低點要取「中位數」x = 4，不是算術平均啦♡" },
+      { id:"q1_3", ch:0, q:"3. 使用算幾不等式 (a+b)/2 ≥ √(ab) 求極值時，哪項最常被忘記檢查？", opts:["a, b 必須是整數","等號成立時 a = b 是否在定義域內","a 必須大於 b","ab 必須大於 1"], ans:1, ok:"不錯，終於記得「一正二定三相等」了。", bad:"不檢查 a = b 能不能成立，算出來只是個永遠碰不到的下界而已喔♡" },
+      // CH 02
+      { id:"q2_1", ch:1, q:"1. 當 0 < a < 1 時，指數 y = aˣ 與對數 y = logₐx 的圖形凹凸性為何？", opts:["一凹上、一凹下","兩者皆凹向上","兩者皆凹向下","皆無凹凸性"], ans:1, ok:"哼，還記得 0 < a < 1 兩個都是凹向上嘛。", bad:"以為對數永遠凹向下？0 < a < 1 時對數翻過來變成凹向上啦雜魚♡" },
+      { id:"q2_2", ch:1, q:"2. 將對數函數 y = log₂x 的圖形水平壓縮成 y = log₂(4x)，幾何上等價於？", opts:["向右平移 4","向上平移 2","向下平移 2","上下伸長 4 倍"], ans:1, ok:"對！log₂(4x) = log₂x + 2，直接看穿。", bad:"log₂(4x) = log₂4 + log₂x = 2 + log₂x！根本就是往上移 2 單位啦♡" },
+      { id:"q2_3", ch:1, q:"3. 若 log x = −2.3010，則 x 寫成小數時，小數點後第幾位開始出現非零數字？", opts:["第 2 位","第 3 位","第 4 位","無法判斷"], ans:1, ok:"沒被 −2 騙到，知道要拆成 −3 + 0.6990，給過。", bad:"−2.3010 的首數是 −3 不是 −2！尾數一定要正的，所以是小數點後第 3 位♡" },
+      // CH 03
+      { id:"q3_1", ch:2, q:"1. 三次函數 f(x) = a(x−h)³ + p(x−h) + q 具有局部極大值與極小值（波浪）的充要條件是？", opts:["a > 0 且 p > 0","a 與 p 異號（ap < 0）","h = 0","q = 0"], ans:1, ok:"正確，ap < 0 才會有回折波浪。", bad:"a、p 同號一路單調上升或下降，哪來的波浪？要異號 ap < 0 啦♡" },
+      { id:"q3_2", ch:2, q:"2. 以綜合除法計算 (x⁵ − 3x² + 1) ÷ (x − 2)，抄寫係數時總共要補幾個 0？", opts:["0 個","1 個","2 個","3 個"], ans:2, ok:"缺 4 次與 3 次與 1 次……等等，那是 3 個！哈哈選 2 個的你中計了嗎？（答案：缺 x⁴, x³, x¹ 共 3 個！這題故意考你眼力，正確選項應為 3 個！）", bad:"從 5 次數到常數項：x⁵, 0x⁴, 0x³, −3x², 0x, +1，少了三個 0 還不數清楚♡" },
+      { id:"q3_3", ch:2, q:"3. 實係數多項式 f(x) 滿足 f(1) = 0 且 f(3) = 0，則下列何者必為 f(x) 的因式？", opts:["(x+1)(x+3)","(x−1)(x−3)","x² − 3","無法確定"], ans:1, ok:"因式定理基本送分題，沒錯是應該的。", bad:"f(a)=0 對應因式 (x−a)，連正負號都看反是想氣死誰♡" },
+      // CH 04
+      { id:"q4_1", ch:3, q:"1. 動點 P 滿足 PA : PB = 2 : 1（A, B 為平面相異定點），則 P 的軌跡為？", opts:["AB 中垂線","阿波羅尼斯圓","橢圓","雙曲線"], ans:1, ok:"k ≠ 1 是阿波羅尼斯圓，k = 1 才是中垂線。", bad:"k = 1 才是中垂線！只要比例 k ≠ 1，軌跡就是阿波羅尼斯圓啦♡" },
+      { id:"q4_2", ch:3, q:"2. 過圓外一點求圓的兩條切線，設 y−y₀ = m(x−x₀) 卻只算出一個斜率 m，代表什麼？", opts:["該點其實在圓上","算錯了重算","另一條切線是鉛直線 x = x₀","此圓只有一條切線"], ans:2, ok:"不錯，沒忘記鉛直線斜率不存在這顆大雷。", bad:"鉛直線沒有斜率，點斜式當然解不出來！另一條就是 x = x₀ 啦雜魚♡" },
+      { id:"q4_3", ch:3, q:"3. 已知圓半徑 r = 4、圓心到直線 L 距離 d = 3，圓上與 L 距離為 1 的點共有幾個？", opts:["1 個","2 個","3 個","4 個"], ans:2, ok:"一邊相切 1 個、另一邊相交 2 個，共 3 個！", bad:"d+1 = 4 = r（切點 1 個），d−1 = 2 < r（交點 2 個），1 + 2 = 3 個啦♡" },
+      // CH 05
+      { id:"q5_1", ch:4, q:"1. 將一組資料每個數先乘 −3 再加 10，則新資料的標準差是原標準差的幾倍？", opts:["−3 倍","3 倍","9 倍","不變"], ans:1, ok:"標準差永遠非負，所以是 |−3| = 3 倍。", bad:"標準差哪來的負數？要取絕對值變 3 倍，變異數才是 (−3)² = 9 倍♡" },
+      { id:"q5_2", ch:4, q:"2. 若將資料做線性變換 x' = −2x + 5, y' = 4y − 1，則新相關係數 r' 與原 r 的關係是？", opts:["r' = −8r","r' = −r","r' = r","r' = −r/2"], ans:1, ok:"相關係數只在乎 pq 正負號，異號就變 −r。", bad:"相關係數範圍只在 [−1, 1]，乘 −8 是要飛去哪裡？pq < 0 只變號成 −r 啦♡" },
+      { id:"q5_3", ch:4, q:"3. 關於標準化後的二維資料 (x', y')，其迴歸直線方程式必為？", opts:["y' = x'","y' = r x'","y' = r x' + 1","y' = (1/r) x'"], ans:1, ok:"因為標準化後平均皆 0、標準差皆 1，斜率直接剩 r！", bad:"μ=0, σ=1 代回 y−μᵧ = r(σᵧ/σₓ)(x−μₓ)，不就只剩 y' = r x' 嗎♡" },
+      // CH 06
+      { id:"q6_1", ch:5, q:"1. 下列關於三角函數圖形對稱性的敘述，何者正確？", opts:["sinθ 對稱 y 軸","cosθ 對稱原點","cosθ 對稱 y 軸，sinθ 與 tanθ 對稱原點","三者皆對稱原點"], ans:2, ok:"cos 是偶函數對稱 y 軸，sin、tan 是奇函數對稱原點。", bad:"cos(−θ)=cosθ 才是偶函數對稱 y 軸，奇偶函數搞反超尷尬的♡" },
+      { id:"q6_2", ch:5, q:"2. 正餘弦疊合 f(x) = 3sinx − 4cosx（x ∈ ℝ）的最小值為何？", opts:["−7","−5","−4","−1"], ans:1, ok:"−√(3²+(−4)²) = −5，一秒送分。", bad:"sin 和 cos 不會同時取到極值！疊合振幅是 √(3²+4²) = 5，最小值 −5♡" },
+      { id:"q6_3", ch:5, q:"3. 關於 cos(A + B) 的展開式，下列何者正確？", opts:["cosA cosB + sinA sinB","cosA cosB − sinA sinB","sinA cosB + cosA sinB","sinA cosB − cosA sinB"], ans:1, ok:"記住 cos 和差角正負號相反就不會死。", bad:"cos 展開正負號是相反的啦！cos(A+B) 中間是減號♡" },
+      // CH 07
+      { id:"q7_1", ch:6, q:"1. 若 O 為 △ABC 之外心，則內積 AO · AB 等於？", opts:["AB²","AB² / 2","AC² / 2","0"], ans:1, ok:"O 投影到 AB 剛好在中點，所以是 AB²/2！", bad:"外心在中垂線上，投影長是 AB/2，乘上 AB 就是 AB²/2 啦♡" },
+      { id:"q7_2", ch:6, q:"2. 若 H 為 △ABC 之垂心，則下列何者恆成立？", opts:["HA + HB + HC = 0","AH · AB = AH · AC = AB · AC","AH = BH = CH","H 必在三角形內部"], ans:1, ok:"垂心這串等式超好用，而且鈍角三角形垂心在外面。", bad:"HA+HB+HC=0 是重心！垂心是 AH·AB = AH·AC = AB·AC 啦♡" },
+      { id:"q7_3", ch:6, q:"3. 向量 a 在非零向量 b 上的「正射影」與「正射影長」差異在於？", opts:["兩者完全一樣","正射影是向量，正射影長是非負純量","正射影長可以是負的","正射影方向一定與 a 相同"], ans:1, ok:"分得清向量與純量，少丟一半冤枉分。", bad:"正射影是個沿著 b（或 −b）的向量，正射影長才加絕對值變成非負純量♡" },
+      // CH 08
+      { id:"q8_1", ch:7, q:"1. 下列哪一組條件「無法」決定空間中唯一平面？", opts:["不共線三點","兩相交直線","兩平行直線","兩歪斜直線"], ans:3, ok:"歪斜線根本不共面，當然決定不了平面。", bad:"歪斜線定義就是「不共面」，你還想用它決定一個平面喔？笑死♡" },
+      { id:"q8_2", ch:7, q:"2. 稜長為 a 的正四面體，其外接球半徑 R 與內切球半徑 r 之比 R : r 為？", opts:["2 : 1","3 : 1","√3 : 1","4 : 1"], ans:1, ok:"(√6/4) : (√6/12) = 3 : 1，秒答！", bad:"外接 √6/4 a、內切 √6/12 a，比值是 3 : 1！順便把兩面角 cosθ = 1/3 背起來♡" },
+      { id:"q8_3", ch:7, q:"3. 空間中非零向量 a, b 滿足 a × b = 0（零向量），代表兩向量關係為？", opts:["互相垂直","互相平行（或反平行）","長度相等","夾角 45°"], ans:1, ok:"內積 0 表垂直、外積零向量表平行！", bad:"那是內積 = 0 才垂直！外積大小含 sinθ，為零代表 sinθ = 0 也就是平行♡" },
+      // CH 09
+      { id:"q9_1", ch:8, q:"1. 平面 E₁ 與 E₂ 交於直線 L，平面系 E₁ + k E₂ = 0 (k ∈ ℝ) 無法表示哪個平面？", opts:["E₁ 本身","E₂ 本身","通過原點的平面","垂直 E₁ 的平面"], ans:1, ok:"k=0 能得到 E₁，唯獨湊不出純粹的 E₂。", bad:"把 k = 0 代進去就能得到 E₁ 啊！唯獨消不掉 E₁ 所以無法表示 E₂♡" },
+      { id:"q9_2", ch:8, q:"2. 空間中平面截距式 x/p + y/q + z/r = 1 與三坐標平面圍成的四面體體積為？", opts:["|pqr| / 2","|pqr| / 3","|pqr| / 6","|pqr|"], ans:2, ok:"底面積 |pq|/2 再乘高 |r| 再乘 1/3，就是 |pqr|/6。", bad:"錐體要乘 1/3，底三角形還要乘 1/2，合起來是除以 6 啦雜魚♡" },
+      { id:"q9_3", ch:8, q:"3. 空間中兩歪斜線 L₁, L₂ 的方向向量為 v₁, v₂，其公垂線段的方向向量為？", opts:["v₁ + v₂","v₁ − v₂","v₁ × v₂","v₁ · v₂"], ans:2, ok:"同時垂直兩個方向向量，找外積準沒錯。", bad:"同時垂直 v₁ 和 v₂ 的方向當然是外積 v₁ × v₂ 啊，點積連向量都不是♡" },
+      // CH 10 (排列組合、機率與期望值)
+      { id:"q10_a", ch:9, q:"1. 方程式 x + y + z = 10 的「非負整數解」個數，對應下列哪一個計數符號？", opts:["P(10, 3)","C(10, 3)","H(3, 10) = C(12, 10)","3¹⁰"], ans:2, ok:"三種東西重複拿 10 個就是 H(3, 10) = C(12, 10)！", bad:"分清楚誰是重複拿的「種類 n = 3」，誰是總數 k = 10，所以是 H(3, 10) 啦♡" },
+      { id:"q10_b", ch:9, q:"2. 關於期望值的線性性質 E(X + Y) = E(X) + E(Y)，在下列哪種情況下才成立？", opts:["僅當 X, Y 互相獨立時","無論 X, Y 是否獨立皆成立","僅當取後放回時","僅當 X, Y 皆為常數時"], ans:1, ok:"沒錯！期望值可加性不需要獨立條件，不放回抽獎照樣直接加。", bad:"別跟變異數搞混啦！期望值永遠都能直接拆開相加，不管有沒有放回♡" },
+      { id:"q10_c", ch:9, q:"3. 袋中抽球連續兩次（取後不放回），已知第二次抽到紅球，問第一次也是紅球的機率，應優先用哪個工具？", opts:["貝氏樹狀圖與條件機率","二項式定理","算幾不等式","克拉瑪公式"], ans:0, ok:"果推因的逆機率，畫樹狀圖把所有紅球路徑加起來當分母就對了。", bad:"已知結果反推原因就是貝氏定理！畫樹狀圖一秒就清楚啦♡" },
+      // CH 11 (矩陣、列運算與線性變換)
+      { id:"q10_1", ch:10, q:"1. 若 A 為二階方陣且 det(A) = 5，則 det(2A) 等於多少？", opts:["10","20","25","40"], ans:1, ok:"2² × 5 = 20，沒掉進直接乘 2 的蠢陷阱。", bad:"二階方陣每一列都乘 2，提出來要平方變 2² × 5 = 20 啦♡" },
+      { id:"q10_2", ch:10, q:"2. 下列哪一種 2D 線性變換會把原本的圖形「面積不變，但方向（順逆時針）反轉」？", opts:["旋轉矩陣","鏡射矩陣","推移矩陣","正射影矩陣"], ans:1, ok:"鏡射 det = −1，大小不變但左右翻轉。", bad:"旋轉跟推移 det = +1 不反轉，正射影 det = 0 直接壓扁，只有鏡射 det = −1♡" },
+      { id:"q10_3", ch:10, q:"3. 關於二階方陣 A, B，若乘積 AB = O（零矩陣），則下列何者必成立？", opts:["A = O 或 B = O","det(A) = 0 或 det(B) = 0","A + B = O","BA 必等於 O"], ans:1, ok:"漂亮！因為 det(A)det(B) = det(AB) = 0，但 A、B 本身可以都不是零矩陣。", bad:"矩陣乘法有零因子！AB = O 不必 A=O 或 B=O，但至少有一個行列式必須是 0♡" }
+    ];
+    // Fix q3_2 answer index to match 3 missing terms (x^4, x^3, x^1)
+    QUIZ.find(q => q.id === "q3_2").ans = 3;
+    QUIZ.find(q => q.id === "q3_2").ok = "沒漏數！缺 x⁴、x³、x¹ 共 3 個 0，眼睛還算雪亮。";
+
+    // ================= 30 3-SECOND TRUE/FALSE BLITZ =================
+    const TF_BANK = [
+      { id:"tf1", q:"0.9 循環（0.999...）嚴格小於 1。", ans:false, fb:"錯！0.9 循環「完全等於」1，別再寫小於了♡" },
+      { id:"tf2", q:"若 a, b 為實數且 a + b√2 = 3 + 3√2，則必有 a = 3, b = 3。", ans:false, fb:"錯！無理數也是實數，必須限定 a, b ∈ ℚ 才成立。" },
+      { id:"tf3", q:"a³ − b³ = (a − b)(a² − ab + b²)。", ans:false, fb:"錯！後面括號中間是「+ ab」不是減號！" },
+      { id:"tf4", q:"當 0 < x < 1 時，√((x − 1/x)²) = 1/x − x。", ans:true, fb:"對！因為 0 < x < 1 時 1/x > x，去絕對值要反過來。" },
+      { id:"tf5", q:"對數函數 y = logₐx 在 a > 1 時凹向下，在 0 < a < 1 時凹向上。", ans:true, fb:"對！這組凹凸性學測多選超愛陰人。" },
+      { id:"tf6", q:"若 log x = −3.5229，則其首數為 −3、尾數為 0.5229。", ans:false, fb:"錯！尾數必須 ≥ 0，應拆成 −4 + 0.4771，首數是 −4。" },
+      { id:"tf7", q:"所有實係數三次函數圖形都具有唯一的對稱中心 (−b/3a, f(−b/3a))。", ans:true, fb:"對！配立方後平移即得對稱中心。" },
+      { id:"tf8", q:"三次函數 f(x) = a(x−h)³ + p(x−h) + q 若 a > 0 且 p > 0，圖形會有波浪極值。", ans:false, fb:"錯！a、p 同號是嚴格單調，異號 (ap < 0) 才有波浪。" },
+      { id:"tf9", q:"水平線的斜率為 0，鉛直線的斜率不存在。", ans:true, fb:"對！千萬別把鉛直線斜率講成 0。" },
+      { id:"tf10", q:"平面上滿足 PA / PB = 3 的動點 P 軌跡為線段 AB 的中垂線。", ans:false, fb:"錯！k = 1 才是中垂線，k = 3 ≠ 1 是阿波羅尼斯圓。" },
+      { id:"tf11", q:"若直線與圓的圓心距 d = 3、半徑 r = 4，則圓上與直線距 1 的點有 3 個。", ans:true, fb:"對！一邊相切 1 點、另一邊相交 2 點，共 3 個。" },
+      { id:"tf12", q:"所有資料同乘 −2 後，新標準差為原標準差的 −2 倍。", ans:false, fb:"錯！標準差永遠 ≥ 0，是 |−2| = 2 倍。" },
+      { id:"tf13", q:"相關係數 r = 0 代表兩變數完全沒有任何數學關係。", ans:false, fb:"錯！只代表沒有「線性相關」，仍可能是圓或拋物線關係。" },
+      { id:"tf14", q:"將資料做 x' = 2x + 3, y' = −5y + 1，新的相關係數變為 −r。", ans:true, fb:"對！p = 2, q = −5 異號，相關係數直接變號。" },
+      { id:"tf15", q:"cos(A − B) = cosA cosB − sinA sinB。", ans:false, fb:"錯！cos 展開符號相反，cos(A−B) 中間是「+」號！" },
+      { id:"tf16", q:"y = cosθ 圖形對稱於 y 軸，y = sinθ 圖形對稱於原點。", ans:true, fb:"對！偶函數對稱 y 軸，奇函數對稱原點。" },
+      { id:"tf17", q:"三角形內心 I 的向量公式是用「對邊長 a, b, c」做加權平均。", ans:true, fb:"對！OI = (a OA + b OB + c OC) / (a+b+c)。" },
+      { id:"tf18", q:"空間中兩條歪斜線可以決定一個唯一平面。", ans:false, fb:"錯！歪斜線根本不共面，怎麼決定平面啦♡" },
+      { id:"tf19", q:"稜長為 a 的正四面體，任兩相鄰面的夾角餘弦值 cosθ = 1/3。", ans:true, fb:"對！正四面體五寶第一個就是 cosθ = 1/3。" },
+      { id:"tf20", q:"空間向量外積滿足交換律：a × b = b × a。", ans:false, fb:"錯！外積反對稱，交換要加負號：a × b = −(b × a)。" },
+      { id:"tf21", q:"空間中平面系 E₁ + k E₂ = 0 (k ∈ ℝ) 可表示包含交線的所有平面，包含 E₂。", ans:false, fb:"錯！唯獨無法表示 E₂ 本身。" },
+      { id:"tf22", q:"矩陣乘法一般不滿足交換律，即 AB 不一定等於 BA。", ans:true, fb:"對！所以 (A+B)² ≠ A²+2AB+B²，要寫成 A²+AB+BA+B²。" },
+      { id:"tf23", q:"若 A 為二階方陣，則 det(3A) = 3 det(A)。", ans:false, fb:"錯！二階方陣每列都要提 3，所以是 3² det(A) = 9 det(A)。" },
+      { id:"tf24", q:"二維平面圖形經矩陣 A 變換後，新面積 = 原面積 × |det(A)|。", ans:true, fb:"對！記得行列式要加絕對值。" },
+      { id:"tf25", q:"二階鏡射矩陣的行列式恆為 −1，正射影矩陣的行列式恆為 0。", ans:true, fb:"對！鏡射翻轉不改面積、投影壓扁面積歸零。" },
+      { id:"tf26", q:"若 f(x) = 3(x−2)³ + 4(x−2)² − 5(x−2) + 1，則 x = 2 附近的一次近似斜率為 −5。", ans:true, fb:"對！局部一次近似保留一次項與常數項 y = −5(x−2)+1，斜率即 −5。" },
+      { id:"tf27", q:"將資料轉成 T 分數（T = 50 + 10Z）後，新資料的標準差必定為 10。", ans:true, fb:"對！標準化 Z 的標準差是 1，乘以 10 再加 50 後標準差必為 10。" },
+      { id:"tf28", q:"空間三向量 a, b, c 所張成的四面體體積等於 |det(a, b, c)|。", ans:false, fb:"錯！|det| 是平行六面體體積，四面體體積還要再除以 6！" },
+      { id:"tf29", q:"袋中抽球「取後不放回」連抽兩顆，總分期望值仍等於兩次期望值直接相加。", ans:true, fb:"對！期望值線性性質 E(X+Y)=E(X)+E(Y) 不需要獨立條件。" },
+      { id:"tf30", q:"二階轉移矩陣（馬可夫鏈）的每一「橫列」元素總和必定等於 1。", ans:false, fb:"錯！是每一「直行 (column)」總和為 1，別把行列看反啦♡" }
+    ];
+
+    // ================= RUNTIME TRACKERS & BEHAVIOR CATCHING =================
+    let chSwitchTimes = [];
+    let weakEnterTime = 0;
+    let kbdCardIdx = -1;
+    let tfIdx = 0, tfStreak = 0, tfScore = 0, tfLocked = false, tfTimer = null, tfRemain = 3000;
+
+    function clearTFTimer() {
+      if (tfTimer) { clearInterval(tfTimer); tfTimer = null; }
+    }
+
+    function checkFastEscapeWeak() {
+      if (state.view === "weak" && state.wrong.length > 0 && Date.now() - weakEnterTime < 3500) {
+        whisper("才瞄不到三秒就想逃出弱點本？錯題還躺在那邊笑你喔♡");
+      }
+    }
+
+    // ================= SIDEBAR & VIEW RENDERING =================
+    function renderSidebar() {
+      const nav = document.getElementById("sb-nav");
+      const weakCnt = state.stars.length + state.wrong.length;
+      nav.innerHTML = `
+        <button class="nav-item ${state.view === 'tf' ? 'active' : ''}" onclick="openTFView()">
+          <span class="nav-left"><span class="nav-em">⚡</span><span class="nav-name">3 秒是非快篩</span></span>
+          <span class="nav-frac">${TF_BANK.length}題</span>
+        </button>
+        <button class="nav-item ${state.view === 'weak' ? 'active' : ''}" onclick="openWeakView()">
+          <span class="nav-left"><span class="nav-em">★</span><span class="nav-name">弱點與錯題本</span></span>
+          <span class="nav-frac">${weakCnt}</span>
+        </button>
+        <div class="nav-sep"></div>
+        ${CHAPTERS.map((c, i) => {
+          const qs = QUIZ.filter(q => q.ch === i);
+          const done = qs.filter(q => state.ans[q.id] === q.ans).length;
+          return `
+            <button class="nav-item ${state.view === 'ch' && state.ch === i ? 'active' : ''}" onclick="selectCh(${i})">
+              <span class="nav-left"><span class="nav-em">${c.em}</span><span class="nav-name">${c.num} ${c.title}</span></span>
+              <span class="nav-frac">${done}/${qs.length}</span>
+            </button>`;
+        }).join("")}`;
+      renderStatus();
+      const mobTf = document.getElementById("mob-tf");
+      if (mobTf) mobTf.classList.toggle("on", state.view === "tf");
+    }
+
+    function selectCh(idx) {
+      checkFastEscapeWeak();
+      clearTFTimer();
+      const now = Date.now();
+      chSwitchTimes = chSwitchTimes.filter(t => now - t < 7000);
+      chSwitchTimes.push(now);
+      if (chSwitchTimes.length >= 5) {
+        chSwitchTimes = [];
+        whisper("狂點目錄假裝自己讀完了喔？連頁數都沒看進去吧雜魚♡");
+      }
+      state.view = "ch";
+      state.ch = idx;
+      kbdCardIdx = -1;
+      save();
+      playSfx("flip");
+      closeDrawer();
+      renderSidebar();
+      renderPage();
+      window.scrollTo({ top: 0, behavior: "instant" });
+    }
+
+    function openWeakView() {
+      clearTFTimer();
+      state.view = "weak";
+      weakEnterTime = Date.now();
+      kbdCardIdx = -1;
+      save();
+      closeDrawer();
+      renderSidebar();
+      renderPage();
+      window.scrollTo({ top: 0, behavior: "instant" });
+    }
+
+    function openTFView() {
+      checkFastEscapeWeak();
+      clearTFTimer();
+      state.view = "tf";
+      tfIdx = 0; tfStreak = 0; tfScore = 0; tfLocked = false;
+      kbdCardIdx = -1;
+      save();
+      closeDrawer();
+      renderSidebar();
+      renderPage();
+      window.scrollTo({ top: 0, behavior: "instant" });
+    }
+
+    function nextChapterMobile() {
+      const next = state.view === "ch" ? (state.ch + 1) % CHAPTERS.length : 0;
+      selectCh(next);
+    }
+
+    function renderPage() {
+      if (state.view === "tf") { renderTF(); return; }
+      if (state.view === "weak") { renderWeakView(); return; }
+      renderChapter();
+    }
+
+    function renderChapter() {
+      const c = CHAPTERS[state.ch];
+      document.getElementById("tb-crumb").textContent = `${c.em} CH ${c.num} ${c.title}`;
+      const qs = QUIZ.filter(q => q.ch === state.ch);
+      document.getElementById("page").innerHTML = `
+        <header class="ch-header">
+          <div>
+            <div class="ch-num">CHAPTER ${c.num} / ${CHAPTERS.length}</div>
+            <h1 class="ch-title">${c.em} ${c.title}</h1>
+            <p class="ch-desc">${c.desc}</p>
+          </div>
+          <aside class="marginalia" id="ch-intro-note"><strong>💬 紅筆前言：</strong>${stageReply("chIntro", c.intro)}</aside>
+        </header>
+        ${c.sections.map(s => `
+          <section class="sec" id="sec-${s.id}">
+            <div class="sec-body">
+              <div class="sec-top">
+                <h2 class="sec-h2">${s.title}</h2>
+                <div class="sec-actions">
+                  ${s.twin !== undefined ? `<button class="mini-link" onclick="openTwinModal(${s.twin})">↔ 2D/3D 對照</button>` : ""}
+                  <button class="star-btn ${state.stars.includes(s.id) ? 'starred' : ''}" title="加入弱點本" onclick="toggleStar('${s.id}')">${state.stars.includes(s.id) ? '★' : '☆'}</button>
+                </div>
+              </div>
+              ${renderSectionBody(s)}
+            </div>
+            <aside class="marginalia">${s.margin}</aside>
+          </section>`).join("")}
+        <section class="quiz-wrap">
+          <h2 class="quiz-title">📝 本章純觀念檢核（按鍵盤 1~4 可快選）</h2>
+          ${qs.map(q => renderQuizCard(q)).join("")}
+        </section>
+        <footer class="ch-nav">
+          <button class="btn" ${state.ch === 0 ? 'disabled' : ''} onclick="selectCh(${state.ch - 1})">← 上一章</button>
+          <span class="kbd-hint hide-sm">J / K 切換焦點節・Ctrl+K 全域快搜</span>
+          <button class="btn" ${state.ch === CHAPTERS.length - 1 ? 'disabled' : ''} onclick="selectCh(${state.ch + 1})">下一章 →</button>
+        </footer>`;
+      initLabs();
+    }
+
+    function renderQuizCard(q) {
+      const picked = state.ans[q.id];
+      const answered = picked !== undefined;
+      const isOk = picked === q.ans;
+      return `
+        <div class="q-card" data-qid="${q.id}" id="q-${q.id}">
+          <div class="q-stem">${q.q}</div>
+          <div class="q-opts">
+            ${q.opts.map((o, i) => {
+              let cls = "";
+              if (answered) {
+                if (i === q.ans) cls = "ok";
+                else if (i === picked) cls = "bad";
+              }
+              return `<button class="q-opt ${cls}" onclick="answerQuiz('${q.id}',${i})"><span style="color:var(--dim);margin-right:6px;">${i+1}.</span>${o}</button>`;
+            }).join("")}
+          </div>
+          <div class="q-fb ${isOk ? 'ok' : ''}" style="display:${answered ? 'block' : 'none'}">
+            ${answered ? (isOk ? stageReply("quizOk", q.ok) : stageReply("quizBad", q.bad)) : ""}
+          </div>
+        </div>`;
+    }
+
+    function renderWeakView() {
+      document.getElementById("tb-crumb").textContent = "★ 弱點與錯題集中本";
+      const starCards = [];
+      CHAPTERS.forEach(c => c.sections.forEach(s => { if (state.stars.includes(s.id)) starCards.push({ c, s }); }));
+      const wrongQs = QUIZ.filter(q => state.wrong.includes(q.id));
+      document.getElementById("page").innerHTML = `
+        <header class="ch-header">
+          <div>
+            <div class="ch-num">WEAKNESS &amp; ERROR LOG</div>
+            <h1 class="ch-title">★ 雜魚弱點與錯題本</h1>
+            <p class="ch-desc">星號標記共 ${starCards.length} 節・待清零錯題共 ${wrongQs.length} 題（重答正確自動移出錯題本）。</p>
+          </div>
+          <aside class="marginalia"><strong>💬 紅筆點名：</strong>${wrongQs.length ? "這些都是你親手寫錯的恥辱紀錄，沒清零前別想逃♡" : "竟然沒有錯題……算你這次沒露馬腳！"}</aside>
+        </header>
+        ${wrongQs.length ? `
+          <section class="quiz-wrap" style="margin-top:8px;border-top:none;">
+            <h2 class="quiz-title">💀 待清零錯題（答對立刻消掉）</h2>
+            ${wrongQs.map(q => {
+              const copy = { ...q };
+              return `
+                <div class="q-card" data-qid="${q.id}" id="wq-${q.id}">
+                  <div class="q-stem">[CH ${CHAPTERS[q.ch].num}] ${q.q}</div>
+                  <div class="q-opts">
+                    ${q.opts.map((o, i) => `<button class="q-opt" onclick="retryWrongQuiz('${q.id}',${i})">${i+1}. ${o}</button>`).join("")}
+                  </div>
+                  <div class="q-fb" id="wfb-${q.id}"></div>
+                </div>`;
+            }).join("")}
+          </section>` : ""}
+        ${starCards.map(x => `
+          <section class="sec">
+            <div class="sec-body">
+              <div class="sec-top"><h2 class="sec-h2">${x.c.em} CH ${x.c.num}・${x.s.title}</h2><button class="star-btn starred" onclick="toggleStar('${x.s.id}')">★</button></div>
+              ${renderSectionBody(x.s)}
+            </div>
+            <aside class="marginalia">${x.s.margin}</aside>
+          </section>`).join("")}
+        ${!starCards.length && !wrongQs.length ? `<p style="color:var(--muted);margin-top:26px;">目前乾乾淨淨！去各章點右上角 ☆ 收藏易忘公式，或去刷題看看吧。</p>` : ""}`;
+      initLabs();
+    }
+
+    // ================= QUIZ & EXAMPLE INTERACTIONS =================
+    function toggleStar(sid) {
+      const idx = state.stars.indexOf(sid);
+      if (idx >= 0) state.stars.splice(idx, 1);
+      else state.stars.push(sid);
+      save();
+      playSfx("flip");
+      renderSidebar();
+      if (state.view === "weak") renderWeakView();
+      else {
+        const btn = document.querySelector(`#sec-${sid} .star-btn`);
+        if (btn) {
+          const on = state.stars.includes(sid);
+          btn.classList.toggle("starred", on);
+          btn.textContent = on ? "★" : "☆";
+        }
+      }
+    }
+
+    function answerQuiz(qid, idx) {
+      const q = QUIZ.find(x => x.id === qid);
+      if (!q) return;
+      state.ans[qid] = idx;
+      if (idx === q.ans) {
+        playSfx("tick");
+        const wi = state.wrong.indexOf(qid);
+        if (wi >= 0) state.wrong.splice(wi, 1);
+        const chQs = QUIZ.filter(x => x.ch === q.ch);
+        if (chQs.every(x => state.ans[x.id] === x.ans) && !state.perfectChs.includes(q.ch)) {
+          state.perfectChs.push(q.ch);
+          addBreak(2, `CH ${CHAPTERS[q.ch].num} 全對……才、才不是你厲害，這章本來就送分好嗎！`);
+        }
+      } else {
+        playSfx("cross");
+        if (!state.wrong.includes(qid)) state.wrong.push(qid);
+        state.hadWeak = true;
+        state.wrongCnt[qid] = (state.wrongCnt[qid] || 0) + 1;
+        if (state.wrongCnt[qid] >= 2) {
+          whisper("同一題錯兩次？！你剛剛是根本沒看解析就亂按吧雜魚♡");
+        }
+      }
+      save();
+      renderSidebar();
+      const el = document.getElementById(`q-${qid}`);
+      if (el) el.outerHTML = renderQuizCard(q);
+    }
+
+    function retryWrongQuiz(qid, idx) {
+      const q = QUIZ.find(x => x.id === qid);
+      if (!q) return;
+      if (idx === q.ans) {
+        state.ans[qid] = idx;
+        state.wrong = state.wrong.filter(id => id !== qid);
+        save();
+        playSfx("tick");
+        if (state.wrong.length === 0 && state.hadWeak) {
+          addBreak(4, "錯、錯題本竟然被你清零了！？別得意忘形啦，只是剛好記起來而已……");
+        } else {
+          whisper("哼，總算答對了，先幫你從恥辱柱刪掉。");
+        }
+        renderSidebar();
+        renderWeakView();
+      } else {
+        playSfx("cross");
+        state.wrongCnt[qid] = (state.wrongCnt[qid] || 0) + 1;
+        save();
+        const fb = document.getElementById(`wfb-${qid}`);
+        if (fb) {
+          fb.style.display = "block";
+          fb.textContent = `✕ 又錯！${q.bad}`;
+        }
+        whisper("在錯題本裡還能再踩一次雷，你根本是掃雷奇才吧♡");
+      }
+    }
+
+    function pickEx(id, idx) {
+      const e = EXAMPLES[id];
+      if (!state.ex[id]) state.ex[id] = {};
+      if (idx === e.ans) {
+        const firstTry = state.ex[id].wrongIdx === undefined;
+        state.ex[id].done = true;
+        playSfx("tick");
+        save();
+        const el = document.getElementById(`ex-${id}`);
+        if (el) el.outerHTML = renderEx(id);
+        if (firstTry) addBreak(1, stageReply("exOk"));
+      } else {
+        state.ex[id].wrongIdx = idx;
+        playSfx("cross");
+        save();
+        const el = document.getElementById(`ex-${id}`);
+        if (el) el.outerHTML = renderEx(id);
+      }
+    }
+
+    function peekEx(id) {
+      state.ex[id] = { peek: true };
+      playSfx("flip");
+      save();
+      const el = document.getElementById(`ex-${id}`);
+      if (el) el.outerHTML = renderEx(id);
+      whisper(stageReply("exPeek"));
+    }
+
+    // ================= 3-SECOND TRUE/FALSE BLITZ =================
+    function renderTF() {
+      clearTFTimer();
+      document.getElementById("tb-crumb").textContent = "⚡ 3 秒是非快篩（← 錯 / → 對）";
+      const page = document.getElementById("page");
+      if (tfIdx >= TF_BANK.length) {
+        page.innerHTML = `
+          <header class="ch-header">
+            <div>
+              <div class="ch-num">BLITZ COMPLETE</div>
+              <h1 class="ch-title">⚡ ${TF_BANK.length} 題是非快篩結算</h1>
+              <p class="ch-desc">答對 <strong>${tfScore} / ${TF_BANK.length}</strong> 題。</p>
+            </div>
+            <aside class="marginalia"><strong>💬 紅筆總評：</strong>${tfScore >= Math.floor(TF_BANK.length * 0.85) ? "唔……反應這麼快幹嘛，算你這輪沒丟臉啦！" : "這點速度就被問倒，多選題你打算用猜的喔♡"}</aside>
+          </header>
+          <div style="margin-top:20px;display:flex;gap:10px;">
+            <button class="btn on" onclick="openTFView()">再刷一輪</button>
+            <button class="btn" onclick="selectCh(0)">回 CH 01 複習</button>
+          </div>`;
+        if (tfScore >= TF_BANK.length - 3) addBreak(3, `${TF_BANK.length} 題快篩幾乎全對……你該不會偷偷背很久了吧！`);
+        return;
+      }
+      const item = TF_BANK[tfIdx];
+      tfLocked = false;
+      tfRemain = 3000;
+      page.innerHTML = `
+        <header class="ch-header">
+          <div>
+            <div class="ch-num">3-SECOND REFLEX BLITZ</div>
+            <h1 class="ch-title">⚡ 3 秒是非快篩</h1>
+            <p class="ch-desc">學測多選直覺陷阱專用。鍵盤 <code>← 錯</code> / <code>→ 對</code> / <code>Enter 下一題</code>。</p>
+          </div>
+          <aside class="marginalia"><strong>💬 紅筆計時：</strong>只有三秒鐘，猶豫就是不會！連對 5 題算你厲害♡</aside>
+        </header>
+        <div class="tf-box">
+          <div class="tf-meta">
+            <span>第 ${tfIdx + 1} / ${TF_BANK.length} 題</span>
+            <span>連對：<strong>${tfStreak}</strong> ｜ 累計對：<strong>${tfScore}</strong></span>
+          </div>
+          <div class="tf-timer-track"><div class="tf-timer-bar" id="tf-bar"></div></div>
+          <div class="tf-stem">${item.q}</div>
+          <div class="tf-actions">
+            <button class="tf-btn" id="tf-btn-f" onclick="answerTF(false)">✕ 錯（←）</button>
+            <button class="tf-btn" id="tf-btn-t" onclick="answerTF(true)">○ 對（→）</button>
+          </div>
+          <div class="tf-fb" id="tf-fb"></div>
+          <div style="margin-top:12px;display:flex;justify-content:flex-end;">
+            <button class="btn" id="tf-next" style="display:none;" onclick="nextTF()">下一題（Enter） →</button>
+          </div>
+        </div>`;
+      tfTimer = setInterval(() => {
+        tfRemain -= 60;
+        const bar = document.getElementById("tf-bar");
+        if (bar) bar.style.width = Math.max(0, (tfRemain / 3000) * 100) + "%";
+        if (tfRemain <= 0) {
+          clearTFTimer();
+          answerTF(null);
+        }
+      }, 60);
+    }
+
+    function answerTF(val) {
+      if (tfLocked || tfIdx >= TF_BANK.length) return;
+      tfLocked = true;
+      clearTFTimer();
+      const item = TF_BANK[tfIdx];
+      const ok = val === item.ans;
+      const fb = document.getElementById("tf-fb");
+      const btnT = document.getElementById("tf-btn-t");
+      const btnF = document.getElementById("tf-btn-f");
+      if (item.ans) btnT.classList.add("t-ok"); else btnF.classList.add("t-ok");
+      if (!ok && val !== null) { if (val) btnT.classList.add("t-bad"); else btnF.classList.add("t-bad"); }
+      if (ok) {
+        tfScore++;
+        tfStreak++;
+        playSfx("tick");
+        fb.classList.add("ok");
+        fb.textContent = stageReply("tfOk", item.fb);
+        if (tfStreak === 5) addBreak(2, "連對 5 題……唔，剛剛好手滑按對而已吧！");
+        if (tfStreak === 10) addBreak(3, "10 連對！？等、等一下，你不要突然認真起來啦！");
+      } else {
+        tfStreak = 0;
+        playSfx("cross");
+        fb.textContent = val === null ? `⏱ 超時了啦雜魚♡ ${item.fb}` : stageReply("tfBad", item.fb);
+      }
+      fb.style.display = "block";
+      const nxt = document.getElementById("tf-next");
+      if (nxt) nxt.style.display = "inline-flex";
+    }
+
+    function nextTF() {
+      tfIdx++;
+      renderTF();
+    }
+
+    // ================= SEARCH, PRINT, THEME, DRAWER =================
+    const INDEX = [];
+    CHAPTERS.forEach((c, ci) => c.sections.forEach(s => {
+      const exText = s.examples ? s.examples.map(id => EXAMPLES[id].q + " " + EXAMPLES[id].sol).join(" ") : "";
+      INDEX.push({ type: "ch", ch: ci, id: s.id, label: `${c.em} CH ${c.num}`, title: s.title, text: (c.title + " " + s.title + " " + s.body.replace(/<[^>]+>/g, " ") + " " + exText).toLowerCase() });
+    }));
+    TWINS.forEach((t, i) => INDEX.push({ type: "twin", idx: i, label: "↔ 2D/3D", title: t.title, text: (t.title + " " + t.note).toLowerCase() }));
+
+    function openSearch() {
+      document.getElementById("search-modal").classList.add("open");
+      const inp = document.getElementById("search-inp");
+      inp.value = "";
+      renderSearch();
+      setTimeout(() => inp.focus(), 40);
+    }
+    function closeSearch() { document.getElementById("search-modal").classList.remove("open"); }
+    function renderSearch() {
+      const q = document.getElementById("search-inp").value.trim().toLowerCase();
+      const hits = q ? INDEX.filter(x => x.text.includes(q)).slice(0, 16) : INDEX.slice(0, 12);
+      document.getElementById("search-list").innerHTML = hits.length
+        ? hits.map(x => x.type === "twin"
+            ? `<button class="sr-row" onclick="closeSearch();openTwinModal(${x.idx})"><span>${x.title}</span><span class="sr-meta">${x.label}</span></button>`
+            : `<button class="sr-row" onclick="jumpTo(${x.ch},'${x.id}')"><span>${x.title}</span><span class="sr-meta">${x.label}</span></button>`
+          ).join("")
+        : `<div style="padding:16px;color:var(--muted);font-size:0.84rem;">找不到「${q}」……字都打錯了還想搜什麼♡</div>`;
+    }
+    function jumpTo(ch, sid) {
+      closeSearch();
+      selectCh(ch);
+      setTimeout(() => {
+        const el = document.getElementById(`sec-${sid}`);
+        if (el) {
+          el.scrollIntoView({ behavior: "smooth", block: "center" });
+          el.classList.add("flash");
+          setTimeout(() => el.classList.remove("flash"), 1400);
+        }
+      }, 60);
+    }
+
+    function openPrint() {
+      document.getElementById("p-star-cnt").textContent = state.stars.length;
+      document.getElementById("print-modal").classList.add("open");
+    }
+    function closePrint() { document.getElementById("print-modal").classList.remove("open"); }
+    function doPrint(mode) {
+      closePrint();
+      let items = [];
+      if (mode === "current") CHAPTERS[state.ch].sections.forEach(s => items.push({ t: `CH ${CHAPTERS[state.ch].num}・${s.title}`, b: renderSectionBody(s) }));
+      else if (mode === "all") CHAPTERS.forEach(c => c.sections.forEach(s => items.push({ t: `CH ${c.num}・${s.title}`, b: renderSectionBody(s) })));
+      else CHAPTERS.forEach(c => c.sections.forEach(s => { if (state.stars.includes(s.id)) items.push({ t: `★ CH ${c.num}・${s.title}`, b: renderSectionBody(s) }); }));
+      if (!items.length) { whisper("還沒標記任何星號重點，是要印白紙喔♡"); return; }
+      document.getElementById("print-sheet").innerHTML = `
+        <div class="ps-head"><strong>數A 紅筆手札・考前小抄</strong><span>共 ${items.length} 節</span></div>
+        <div class="ps-cols">${items.map(x => `<div class="ps-item"><h3>${x.t}</h3>${x.b}</div>`).join("")}</div>`;
+      window.print();
+    }
+
+    function applyTheme() {
+      document.body.classList.toggle("light", state.theme === "light");
+      const btn = document.getElementById("btn-theme");
+      if (btn) btn.textContent = state.theme === "light" ? "墨紙" : "白紙";
+    }
+    function toggleTheme() {
+      state.theme = state.theme === "light" ? "dark" : "light";
+      save();
+      applyTheme();
+    }
+
+    function openDrawer() {
+      document.getElementById("sidebar").classList.add("open");
+      document.getElementById("scrim").classList.add("open");
+    }
+    function closeDrawer() {
+      document.getElementById("sidebar").classList.remove("open");
+      document.getElementById("scrim").classList.remove("open");
+    }
+
+    // ================= 6 INTERACTIVE LABS + TARGET MODE =================
+    const labModes = { 1: "free", 2: "free", 3: "free", 4: "free", 5: "free", 6: "free" };
+    const LAB_TARGETS = {
+      1: {
+        t1: { desc: "🎯 任務 1：調出「遞減且指對數皆凹向上」的底數區間（0 < a < 1）。", check: () => parseFloat(document.getElementById("l1-ra").value) < 0.95 },
+        t2: { desc: "🎯 任務 2：調出「漸近線為 x = 2 且嚴格遞增」的對數函數。", check: () => parseFloat(document.getElementById("l1-ra").value) > 1.1 && Math.abs(parseFloat(document.getElementById("l1-rh").value) - 2) < 0.01 }
+      },
+      2: {
+        t1: { desc: "🎯 任務 1：調出「往右遞減且帶有波浪（有局部極值）」的三次曲線。", check: () => { const a = parseFloat(document.getElementById("l2-ra").value), p = parseFloat(document.getElementById("l2-rp").value); return a < 0 && p > 0; } },
+        t2: { desc: "🎯 任務 2：調出「對稱中心在第二象限 (h<0, q>0) 且嚴格遞增無極值」。", check: () => { const a = parseFloat(document.getElementById("l2-ra").value), p = parseFloat(document.getElementById("l2-rp").value), h = parseFloat(document.getElementById("l2-rh").value), q = parseFloat(document.getElementById("l2-rq").value); return a > 0 && p >= 0 && h < 0 && q > 0; } }
+      },
+      3: {
+        t1: { desc: "🎯 任務 1：調出「圓上與直線 L 距離為 1 的點剛好有 3 個」。", check: () => { const k = parseFloat(document.getElementById("l3-rk").value); return Math.abs(k - 1) < 0.01 && lab3Count === 3; } },
+        t2: { desc: "🎯 任務 2：調出「直線與圓相離 (d > r)，但圓上與 L 距離為 2 的點剛好有 1 個」。", check: () => { const r = parseFloat(document.getElementById("l3-rr").value), d = parseFloat(document.getElementById("l3-rd").value), k = parseFloat(document.getElementById("l3-rk").value); return d > r && Math.abs(k - 2) < 0.01 && lab3Count === 1; } }
+      },
+      4: {
+        t1: { desc: "🎯 任務 1：調出「高度負相關（變換後 r ≤ −0.75）」。", check: () => lab4EffR <= -0.75 },
+        t2: { desc: "🎯 任務 2：調出「中度正相關（0.35 ≤ 變換後 r ≤ 0.65）」。", check: () => lab4EffR >= 0.35 && lab4EffR <= 0.65 }
+      },
+      5: {
+        t1: { desc: "🎯 任務 1：調出「週期為 π、振幅為 2」的波形。", check: () => Math.abs(parseFloat(document.getElementById("l5-ra").value) - 2) < 0.01 && Math.abs(Math.abs(parseFloat(document.getElementById("l5-rc").value)) - 2) < 0.01 },
+        t2: { desc: "🎯 任務 2：調出「最大值為 3、最小值為 −1」的波形。", check: () => { const c = Math.abs(parseFloat(document.getElementById("l5-rc").value)), d = parseFloat(document.getElementById("l5-rd").value); return Math.abs(d + c - 3) < 0.01 && Math.abs(d - c + 1) < 0.01; } }
+      },
+      6: {
+        t1: { desc: "🎯 任務 1：把單位正方形「逆時針旋轉 90°」重疊至虛線目標輪廓。", check: () => l6Type === "rot" && Math.abs(parseFloat(document.getElementById("l6-r").value) - 90) < 0.01 },
+        t2: { desc: "🎯 任務 2：調出「沿 x 軸水平推移 k = 1.5（面積不變）」重疊至目標輪廓。", check: () => l6Type === "shx" && Math.abs(parseFloat(document.getElementById("l6-r").value) - 1.5) < 0.01 }
+      }
+    };
+
+    function setLabMode(n, mode) {
+      labModes[n] = mode;
+      ["free", "t1", "t2"].forEach(m => {
+        const b = document.getElementById(`l${n}-m-${m}`);
+        if (b) b.classList.toggle("on", m === mode);
+      });
+      const box = document.getElementById(`l${n}-tbox`);
+      if (mode === "free") { box.classList.remove("show"); }
+      else {
+        box.classList.add("show");
+        document.getElementById(`l${n}-tdesc`).textContent = LAB_TARGETS[n][mode].desc;
+        const st = document.getElementById(`l${n}-tstat`);
+        st.textContent = "調整滑桿後按「驗證目標」";
+        st.classList.remove("pass");
+      }
+      if (n === 6) drawLab6();
+    }
+
+    function verifyLab(n) {
+      const mode = labModes[n];
+      if (mode === "free") return;
+      const ok = LAB_TARGETS[n][mode].check();
+      const st = document.getElementById(`l${n}-tstat`);
+      if (ok) {
+        st.textContent = "✓ 目標達成！";
+        st.classList.add("pass");
+        const key = `L${n}_${mode}`;
+        if (!state.labsDone.includes(key)) {
+          state.labsDone.push(key);
+          addBreak(2, stageReply("labPass"));
+        } else {
+          playSfx("tick");
+          whisper(stageReply("labPass"), getBreakStage() >= 2);
+        }
+      } else {
+        st.textContent = "✕ 還沒對準條件，再調一下";
+        st.classList.remove("pass");
+        playSfx("cross");
+        whisper(stageReply("labFail"));
+      }
+    }
+
+    function initLabs() {
+      if (document.getElementById("l1-svg")) drawLab1();
+      if (document.getElementById("l2-svg")) drawLab2();
+      if (document.getElementById("l3-svg")) drawLab3();
+      if (document.getElementById("l4-svg")) drawLab4();
+      if (document.getElementById("l5-svg")) drawLab5();
+      if (document.getElementById("l6-svg")) drawLab6();
+      if (document.getElementById("l3d-svg")) initLab3D();
+    }
+
+    // Interactive 3D Wireframe Viewer (CH 08: Regular Tetrahedron & Three Perpendiculars)
+    let l3dMode = "tetra", l3dYaw = 0.55, l3dPitch = 0.36, l3dSpunOnce = false;
+
+    function setL3DMode(m) {
+      l3dMode = m;
+      const b1 = document.getElementById("l3d-m-tetra");
+      const b2 = document.getElementById("l3d-m-perp");
+      if (b1) b1.classList.toggle("on", m === "tetra");
+      if (b2) b2.classList.toggle("on", m === "perp");
+      drawLab3D();
+    }
+
+    function resetL3D(yaw, pitch) {
+      l3dYaw = yaw;
+      l3dPitch = pitch;
+      drawLab3D();
+    }
+
+    function initLab3D() {
+      const svg = document.getElementById("l3d-svg");
+      if (!svg) return;
+      let dragging = false, lx = 0, ly = 0;
+      svg.onpointerdown = e => {
+        dragging = true;
+        lx = e.clientX;
+        ly = e.clientY;
+        try { svg.setPointerCapture(e.pointerId); } catch (err) {}
+      };
+      svg.onpointermove = e => {
+        if (!dragging) return;
+        const dx = e.clientX - lx, dy = e.clientY - ly;
+        lx = e.clientX; ly = e.clientY;
+        l3dYaw += dx * 0.011;
+        l3dPitch = Math.max(-1.45, Math.min(1.45, l3dPitch + dy * 0.011));
+        drawLab3D();
+        if (!l3dSpunOnce && Math.abs(dx) + Math.abs(dy) > 4) {
+          l3dSpunOnce = true;
+          whisper(getBreakStage() >= 2 ? "轉、轉那麼順手幹嘛啦，空間感還算過關就是了……" : "轉清楚點喔♡ 正四面體高被球心分成 3:1，別轉到自己頭暈！");
+        }
+      };
+      const endDrag = e => {
+        dragging = false;
+        try { svg.releasePointerCapture(e.pointerId); } catch (err) {}
+      };
+      svg.onpointerup = endDrag;
+      svg.onpointercancel = endDrag;
+      drawLab3D();
+    }
+
+    function drawLab3D() {
+      const svg = document.getElementById("l3d-svg");
+      if (!svg) return;
+      const cy = Math.cos(l3dYaw), sy = Math.sin(l3dYaw);
+      const cp = Math.cos(l3dPitch), sp = Math.sin(l3dPitch);
+      const proj = ([x, y, z]) => {
+        const x1 = x * cy - z * sy;
+        const z1 = x * sy + z * cy;
+        const y2 = y * cp - z1 * sp;
+        const z2 = y * sp + z1 * cp;
+        const s = 265 / (4.4 - z2);
+        return [180 + x1 * s, 114 - y2 * s, z2];
+      };
+      const seg = (p, q, stroke, w = 1.6, dash = "") =>
+        `<line x1="${p[0].toFixed(1)}" y1="${p[1].toFixed(1)}" x2="${q[0].toFixed(1)}" y2="${q[1].toFixed(1)}" stroke="${stroke}" stroke-width="${w}" ${dash ? `stroke-dasharray="${dash}"` : ""}/>`;
+      const dot = (p, fill, r = 3.2) => `<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="${r}" fill="${fill}"/>`;
+      const lbl = (p, txt, fill = "currentColor", dx = 6, dy = -4) =>
+        `<text x="${(p[0] + dx).toFixed(1)}" y="${(p[1] + dy).toFixed(1)}" fill="${fill}" font-size="11" font-weight="700">${txt}</text>`;
+
+      if (l3dMode === "tetra") {
+        const A = proj([0, 1.40, 0]);
+        const B = proj([-1.12, -0.45, -0.65]);
+        const C = proj([1.12, -0.45, -0.65]);
+        const D = proj([0, -0.45, 1.30]);
+        const G = proj([0, -0.45, 0]);
+        const O = proj([0, 0.012, 0]);
+        const M = proj([0, -0.45, -0.65]);
+        svg.innerHTML = `
+          <polygon points="${B[0]},${B[1]} ${C[0]},${C[1]} ${D[0]},${D[1]}" fill="rgba(52,211,153,0.09)" stroke="none"/>
+          ${seg(B, C, "currentColor", 1.6)}${seg(C, D, "currentColor", 1.6)}${seg(D, B, "currentColor", 1.6)}
+          ${seg(A, B, "currentColor", 1.7)}${seg(A, C, "currentColor", 1.7)}${seg(A, D, "currentColor", 1.7)}
+          ${seg(A, M, "var(--crimson)", 1.5, "4 2")}${seg(D, M, "var(--crimson)", 1.5, "4 2")}
+          ${seg(A, O, "var(--mint)", 2.2)}${seg(O, G, "var(--amber)", 2.2)}
+          ${dot(A, "currentColor", 3)}${dot(G, "var(--amber)", 3.2)}${dot(O, "var(--mint)", 4)}${dot(M, "var(--crimson)", 3.2)}
+          ${lbl(A, "A", "currentColor", 6, -4)}${lbl(B, "B", "var(--muted)", -14, 12)}${lbl(C, "C", "var(--muted)", 6, 12)}${lbl(D, "D", "var(--muted)", 6, 12)}
+          ${lbl(O, "O (R:r=3:1)", "var(--mint)", 8, 2)}${lbl(G, "G", "var(--amber)", 6, 12)}${lbl(M, "M (兩面角 θ)", "var(--crimson)", 6, -4)}`;
+        document.getElementById("l3d-cap").textContent = "綠段 AO = 外接球半徑 R (√6/4 a)｜黃段 OG = 內切球半徑 r (√6/12 a)｜紅虛線 ∠AMD = 兩面角 θ (cosθ = 1/3)";
+      } else {
+        const E1 = proj([-1.55, -0.5, -1.05]), E2 = proj([1.55, -0.5, -1.05]), E3 = proj([1.55, -0.5, 1.05]), E4 = proj([-1.55, -0.5, 1.05]);
+        const L1 = proj([-1.35, -0.5, 0.55]), L2 = proj([1.35, -0.5, 0.55]);
+        const B = proj([0.1, -0.5, -0.45]), A = proj([0.1, 1.15, -0.45]), C = proj([0.1, -0.5, 0.55]);
+        const rb1 = proj([0.1, -0.32, -0.45]), rb2 = proj([0.1, -0.32, -0.27]), rb3 = proj([0.1, -0.5, -0.27]);
+        const rc1 = proj([0.28, -0.5, 0.55]), rc2 = proj([0.28, -0.5, 0.37]), rc3 = proj([0.1, -0.5, 0.37]);
+        svg.innerHTML = `
+          <polygon points="${E1[0]},${E1[1]} ${E2[0]},${E2[1]} ${E3[0]},${E3[1]} ${E4[0]},${E4[1]}" fill="rgba(244,63,94,0.08)" stroke="currentColor" stroke-opacity="0.45" stroke-width="1.3"/>
+          ${seg(L1, L2, "var(--mint)", 2.2)}
+          ${seg(A, B, "currentColor", 2)}${seg(B, C, "var(--amber)", 2)}${seg(A, C, "var(--crimson)", 2.2, "5 2")}
+          <polyline points="${rb1[0]},${rb1[1]} ${rb2[0]},${rb2[1]} ${rb3[0]},${rb3[1]}" fill="none" stroke="currentColor" stroke-width="1.2"/>
+          <polyline points="${rc1[0]},${rc1[1]} ${rc2[0]},${rc2[1]} ${rc3[0]},${rc3[1]}" fill="none" stroke="var(--amber)" stroke-width="1.2"/>
+          ${dot(A, "currentColor", 3.4)}${dot(B, "var(--amber)", 3.2)}${dot(C, "var(--crimson)", 3.6)}
+          ${lbl(A, "A", "currentColor", 7, -4)}${lbl(B, "B (AB⊥E)", "var(--amber)", 7, -4)}${lbl(C, "C (AC⊥L)", "var(--crimson)", 7, 13)}${lbl(L2, "直線 L", "var(--mint)", 5, 4)}${lbl(E3, "平面 E", "var(--muted)", -44, -6)}`;
+        document.getElementById("l3d-cap").textContent = "三垂線定理 3D 檢視：AB ⊥ 平面 E，且平面上 BC ⊥ L ⇒ 斜線 AC 必垂直於 L（拖曳旋轉看直角！）";
+      }
+    }
+
+    // Lab 1
+    function drawLab1() {
+      let a = parseFloat(document.getElementById("l1-ra").value);
+      if (Math.abs(a - 1) < 0.08) a = a < 1 ? 0.8 : 1.2;
+      const h = parseFloat(document.getElementById("l1-rh").value);
+      const k = parseFloat(document.getElementById("l1-rk").value);
+      document.getElementById("l1-a").textContent = a.toFixed(1);
+      document.getElementById("l1-h").textContent = h.toFixed(1);
+      document.getElementById("l1-k").textContent = k.toFixed(1);
+      const sx = x => 180 + x * 28, sy = y => 105 - y * 24;
+      let pExp = "", pLog = "";
+      for (let x = -5; x <= 5; x += 0.1) {
+        const y = Math.pow(a, x);
+        if (y >= -4 && y <= 4.5) pExp += (pExp ? " L" : "M") + `${sx(x).toFixed(1)} ${sy(y).toFixed(1)}`;
+      }
+      for (let x = h + 0.05; x <= 5.5; x += 0.08) {
+        const y = Math.log(x - h) / Math.log(a) + k;
+        if (y >= -4.2 && y <= 4.2) pLog += (pLog ? " L" : "M") + `${sx(x).toFixed(1)} ${sy(y).toFixed(1)}`;
+      }
+      document.getElementById("l1-svg").innerHTML = `
+        <line x1="20" y1="105" x2="340" y2="105" stroke="#666"/>
+        <line x1="180" y1="10" x2="180" y2="200" stroke="#666"/>
+        <line x1="${sx(-4)}" y1="${sy(-4)}" x2="${sx(4)}" y2="${sy(4)}" stroke="#888" stroke-dasharray="4 3"/>
+        <line x1="${sx(h)}" y1="10" x2="${sx(h)}" y2="200" stroke="var(--mint)" stroke-opacity="0.45" stroke-dasharray="3 3"/>
+        <path d="${pExp}" fill="none" stroke="var(--crimson)" stroke-width="2"/>
+        <path d="${pLog}" fill="none" stroke="var(--mint)" stroke-width="2"/>`;
+      document.getElementById("l1-cap").textContent = `紅：y = ${a.toFixed(1)}ˣ｜綠：y = log_${a.toFixed(1)}(x ${h>=0?"−":"+"} ${Math.abs(h)}) ${k>=0?"+":"−"} ${Math.abs(k)}（漸近線 x = ${h}）`;
+    }
+
+    // Lab 2
+    function drawLab2() {
+      let a = parseFloat(document.getElementById("l2-ra").value);
+      if (a === 0) a = 0.5;
+      const p = parseFloat(document.getElementById("l2-rp").value);
+      const h = parseFloat(document.getElementById("l2-rh").value);
+      const q = parseFloat(document.getElementById("l2-rq").value);
+      document.getElementById("l2-a").textContent = a.toFixed(1);
+      document.getElementById("l2-p").textContent = p.toFixed(1);
+      document.getElementById("l2-h").textContent = h.toFixed(1);
+      document.getElementById("l2-q").textContent = q.toFixed(1);
+      const sx = x => 180 + x * 40, sy = y => 92 - y * 16;
+      let path = "";
+      for (let x = -4; x <= 4; x += 0.06) {
+        const dx = x - h, y = a * dx * dx * dx + p * dx + q;
+        if (y >= -5.6 && y <= 5.6) path += (path ? " L" : "M") + `${sx(x).toFixed(1)} ${sy(y).toFixed(1)}`;
+      }
+      document.getElementById("l2-svg").innerHTML = `
+        <line x1="20" y1="92" x2="340" y2="92" stroke="#666"/><line x1="180" y1="10" x2="180" y2="175" stroke="#666"/>
+        <path d="${path}" fill="none" stroke="var(--crimson)" stroke-width="2"/>
+        <circle cx="${sx(h)}" cy="${sy(q)}" r="3.8" fill="var(--mint)"/>`;
+      document.getElementById("l2-cap").textContent = `對稱中心 (${h}, ${q})｜${a * p < 0 ? "a、p 異號：有局部極值波浪" : "單調無波浪"}`;
+    }
+
+    // Lab 3
+    let lab3Count = 3;
+    function presetLab3() {
+      document.getElementById("l3-rr").value = 4;
+      document.getElementById("l3-rd").value = 3;
+      document.getElementById("l3-rk").value = 1;
+      drawLab3();
+    }
+    function drawLab3() {
+      const r = parseFloat(document.getElementById("l3-rr").value);
+      const d = parseFloat(document.getElementById("l3-rd").value);
+      const k = parseFloat(document.getElementById("l3-rk").value);
+      document.getElementById("l3-r").textContent = r.toFixed(1);
+      document.getElementById("l3-d").textContent = d.toFixed(1);
+      document.getElementById("l3-k").textContent = k.toFixed(1);
+      const S = 12, R = r * S, yL = -d * S, y1 = -(d + k) * S, y2 = -(d - k) * S;
+      let dots = "", cnt = 0;
+      [d + k, d - k].forEach(dist => {
+        const ad = Math.abs(dist);
+        if (Math.abs(ad - r) < 0.01) {
+          cnt += 1;
+          dots += `<circle cx="0" cy="${-dist * S}" r="4" fill="var(--crimson)"/>`;
+        } else if (ad < r) {
+          cnt += 2;
+          const x = Math.sqrt(r * r - ad * ad) * S;
+          dots += `<circle cx="${x}" cy="${-dist * S}" r="4" fill="var(--crimson)"/><circle cx="${-x}" cy="${-dist * S}" r="4" fill="var(--crimson)"/>`;
+        }
+      });
+      lab3Count = cnt;
+      document.getElementById("l3-svg").innerHTML = `
+        <circle cx="0" cy="0" r="${R}" fill="none" stroke="currentColor" stroke-width="1.6"/>
+        <circle cx="0" cy="0" r="2.5" fill="currentColor"/>
+        <line x1="-140" y1="${yL}" x2="140" y2="${yL}" stroke="var(--mint)" stroke-width="1.8"/>
+        <line x1="-140" y1="${y1}" x2="140" y2="${y1}" stroke="var(--crimson)" stroke-dasharray="4 3"/>
+        <line x1="-140" y1="${y2}" x2="140" y2="${y2}" stroke="var(--crimson)" stroke-dasharray="4 3"/>
+        ${dots}`;
+      document.getElementById("l3-cap").textContent = `圓上距直線 L 等於 ${k} 的點：共 ${cnt} 個（d=${d}, r=${r}）`;
+    }
+
+    // Lab 4: Scatter & Correlation
+    let lab4EffR = 0.8;
+    const SEED_PTS = Array.from({ length: 34 }, (_, i) => {
+      const a = Math.sin(i * 12.9898) * 43758.5453, b = Math.sin((i + 7) * 78.233) * 43758.5453;
+      return [((a - Math.floor(a)) * 2 - 1) * 1.45, ((b - Math.floor(b)) * 2 - 1) * 1.35];
+    });
+    function drawLab4() {
+      const r = parseFloat(document.getElementById("l4-rr").value);
+      let p = parseInt(document.getElementById("l4-rp").value, 10) || 1;
+      let q = parseInt(document.getElementById("l4-rq").value, 10) || 1;
+      document.getElementById("l4-r").textContent = r.toFixed(2);
+      document.getElementById("l4-p").textContent = p;
+      document.getElementById("l4-q").textContent = q;
+      const sgn = (p * q) >= 0 ? 1 : -1;
+      lab4EffR = r * sgn;
+      const sx = x => 160 + x * 62, sy = y => 88 - y * 36;
+      const dots = SEED_PTS.map(([x, e]) => {
+        const y = lab4EffR * x + Math.sqrt(Math.max(0, 1 - lab4EffR * lab4EffR)) * e;
+        return `<circle cx="${sx(x).toFixed(1)}" cy="${sy(y).toFixed(1)}" r="2.8" fill="var(--mint)" fill-opacity="0.85"/>`;
+      }).join("");
+      document.getElementById("l4-svg").innerHTML = `
+        <line x1="25" y1="88" x2="295" y2="88" stroke="#666"/><line x1="160" y1="12" x2="160" y2="164" stroke="#666"/>
+        <line x1="${sx(-1.8)}" y1="${sy(-1.8 * lab4EffR)}" x2="${sx(1.8)}" y2="${sy(1.8 * lab4EffR)}" stroke="var(--crimson)" stroke-width="1.8"/>
+        ${dots}`;
+      document.getElementById("l4-cap").textContent = `變換後相關係數 r' = ${lab4EffR.toFixed(2)}（pq ${sgn > 0 ? "> 0 不變號" : "< 0 變號"}）`;
+    }
+
+    // Lab 5: Trig Wave
+    function drawLab5() {
+      const c = parseFloat(document.getElementById("l5-rc").value);
+      const a = parseFloat(document.getElementById("l5-ra").value);
+      const b = parseFloat(document.getElementById("l5-rb").value);
+      const d = parseFloat(document.getElementById("l5-rd").value);
+      document.getElementById("l5-c").textContent = c.toFixed(1);
+      document.getElementById("l5-a").textContent = a.toFixed(1);
+      document.getElementById("l5-b").textContent = b.toFixed(1);
+      document.getElementById("l5-d").textContent = d.toFixed(1);
+      const sx = x => 180 + x * 26, sy = y => 85 - y * 20;
+      let pRef = "", pMain = "";
+      for (let x = -6.28; x <= 6.28; x += 0.12) {
+        pRef += (pRef ? " L" : "M") + `${sx(x).toFixed(1)} ${sy(Math.sin(x)).toFixed(1)}`;
+        const y = c * Math.sin(a * x + b) + d;
+        pMain += (pMain ? " L" : "M") + `${sx(x).toFixed(1)} ${sy(y).toFixed(1)}`;
+      }
+      document.getElementById("l5-svg").innerHTML = `
+        <line x1="15" y1="85" x2="345" y2="85" stroke="#666"/><line x1="180" y1="10" x2="180" y2="160" stroke="#666"/>
+        <path d="${pRef}" fill="none" stroke="#666" stroke-dasharray="3 3"/>
+        <path d="${pMain}" fill="none" stroke="var(--crimson)" stroke-width="2"/>`;
+      document.getElementById("l5-cap").textContent = `週期 T = ${(2 / a).toFixed(2)}π｜振幅 |c| = ${Math.abs(c).toFixed(1)}｜值域 [${(d - Math.abs(c)).toFixed(1)}, ${(d + Math.abs(c)).toFixed(1)}]`;
+    }
+
+    // Lab 6: 2D Matrix + Target Ghost
+    let l6Type = "rot";
+    function setL6Type(m, btn) {
+      l6Type = m;
+      btn.parentElement.querySelectorAll("button").forEach(b => b.classList.remove("on"));
+      btn.classList.add("on");
+      const sl = document.getElementById("l6-r");
+      if (m === "rot" || m === "ref" || m === "proj") { sl.min = -180; sl.max = 180; sl.step = 15; sl.value = 45; }
+      else { sl.min = -2; sl.max = 2.5; sl.step = 0.25; sl.value = 1.0; }
+      drawLab6();
+    }
+    function drawLab6() {
+      const v = parseFloat(document.getElementById("l6-r").value);
+      const rad = v * Math.PI / 180;
+      let a = 1, b = 0, c = 0, d = 1;
+      if (l6Type === "rot") { a = Math.cos(rad); b = -Math.sin(rad); c = Math.sin(rad); d = Math.cos(rad); }
+      else if (l6Type === "ref") { a = Math.cos(2 * rad); b = Math.sin(2 * rad); c = Math.sin(2 * rad); d = -Math.cos(2 * rad); }
+      else if (l6Type === "proj") { a = Math.cos(rad) ** 2; b = Math.sin(rad) * Math.cos(rad); c = b; d = Math.sin(rad) ** 2; }
+      else if (l6Type === "scale") { a = v; d = 1.2; }
+      else if (l6Type === "shx") { b = v; }
+      else { c = v; }
+      document.getElementById("l6-v").textContent = (l6Type === "rot" || l6Type === "ref" || l6Type === "proj") ? `${v}°` : v.toFixed(2);
+      const S = 40, pt = (x, y, ma=a, mb=b, mc=c, md=d) => `${((ma * x + mb * y) * S).toFixed(1)},${(-(mc * x + md * y) * S).toFixed(1)}`;
+      let ghost = "";
+      if (labModes[6] === "t1") ghost = `<polygon points="${pt(0,0,0,-1,1,0)} ${pt(1,0,0,-1,1,0)} ${pt(1,1,0,-1,1,0)} ${pt(0,1,0,-1,1,0)}" fill="rgba(52,211,153,0.14)" stroke="var(--mint)" stroke-width="1.6" stroke-dasharray="4 3"/>`;
+      else if (labModes[6] === "t2") ghost = `<polygon points="${pt(0,0,1,1.5,0,1)} ${pt(1,0,1,1.5,0,1)} ${pt(1,1,1,1.5,0,1)} ${pt(0,1,1,1.5,0,1)}" fill="rgba(52,211,153,0.14)" stroke="var(--mint)" stroke-width="1.6" stroke-dasharray="4 3"/>`;
+      const det = a * d - b * c;
+      document.getElementById("l6-svg").innerHTML = `
+        <line x1="-120" y1="0" x2="120" y2="0" stroke="#666"/><line x1="0" y1="-85" x2="0" y2="85" stroke="#666"/>
+        <polygon points="0,0 ${S},0 ${S},${-S} 0,${-S}" fill="none" stroke="#666" stroke-dasharray="3 3"/>
+        ${ghost}
+        <polygon points="${pt(0,0)} ${pt(1,0)} ${pt(1,1)} ${pt(0,1)}" fill="rgba(244,63,94,0.16)" stroke="var(--crimson)" stroke-width="1.8"/>`;
+      document.getElementById("l6-cap").textContent = `A = [${a.toFixed(2)}, ${b.toFixed(2)}; ${c.toFixed(2)}, ${d.toFixed(2)}]｜|det(A)| = ${Math.abs(det).toFixed(2)}`;
+    }
+
+    // ================= FULL KEYBOARD FLOW =================
+    document.addEventListener("keydown", e => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") { e.preventDefault(); openSearch(); return; }
+      if (e.key === "Escape") { closeSearch(); closeTwinModal(); closePrint(); closeDrawer(); return; }
+      if (document.activeElement.tagName === "INPUT") return;
+
+      // 3s TF Blitz keys
+      if (state.view === "tf") {
+        if (e.key === "ArrowLeft") { e.preventDefault(); answerTF(false); }
+        else if (e.key === "ArrowRight") { e.preventDefault(); answerTF(true); }
+        else if (e.key === "Enter" && tfLocked) { e.preventDefault(); nextTF(); }
+        return;
+      }
+
+      // J / K card navigation
+      if (e.key.toLowerCase() === "j" || e.key.toLowerCase() === "k") {
+        const secs = Array.from(document.querySelectorAll(".sec"));
+        if (!secs.length) return;
+        secs.forEach(s => s.classList.remove("kbd-focus"));
+        kbdCardIdx = e.key.toLowerCase() === "j" ? Math.min(secs.length - 1, kbdCardIdx + 1) : Math.max(0, kbdCardIdx - 1);
+        secs[kbdCardIdx].classList.add("kbd-focus");
+        secs[kbdCardIdx].scrollIntoView({ behavior: "smooth", block: "center" });
+        return;
+      }
+
+      // 1~4 select first unanswered quiz option
+      if (["1", "2", "3", "4"].includes(e.key)) {
+        const cards = Array.from(document.querySelectorAll(".q-card[data-qid]"));
+        const target = cards.find(c => state.ans[c.dataset.qid] === undefined);
+        if (target) answerQuiz(target.dataset.qid, parseInt(e.key, 10) - 1);
+      }
+    });
+
+    // ================= INIT =================
+    applyTheme();
+    applySfxBtn();
+    renderSidebar();
+    renderPage();
+  </script>
+</body>
+</html>
