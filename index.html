@@ -324,6 +324,140 @@
       cursor: pointer;
     }
     .mini-link:hover { color: var(--text); border-color: var(--border-strong); background: var(--inset); }
+    .audio-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      white-space: nowrap;
+    }
+    .audio-btn.playing {
+      border-color: var(--mint-border) !important;
+      background: var(--mint-soft) !important;
+      color: var(--mint) !important;
+      font-weight: 600;
+    }
+    .ch-lecture-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      margin-top: 12px;
+    }
+    .sec.speaking {
+      background: var(--mint-soft);
+      margin: 0 -14px;
+      padding-left: 14px;
+      padding-right: 14px;
+      border-radius: 6px;
+      outline: 1px solid var(--mint-border);
+    }
+    .ex-card.speaking {
+      border-color: var(--mint-border);
+      box-shadow: 0 0 0 1px var(--mint-border);
+    }
+    .twin-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    /* Floating Lecture Mini Player */
+    .lecture-bar {
+      position: fixed;
+      left: calc(var(--sidebar-w) + 18px);
+      right: 18px;
+      bottom: 16px;
+      max-width: 780px;
+      margin: 0 auto;
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      border-radius: 10px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+      padding: 9px 14px;
+      display: none;
+      flex-direction: column;
+      gap: 7px;
+      z-index: 48;
+    }
+    .lecture-bar.show { display: flex; }
+    .lp-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      min-width: 0;
+    }
+    .lp-info {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+      flex: 1;
+    }
+    .lp-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--dim);
+      flex-shrink: 0;
+    }
+    .lp-dot.live {
+      background: var(--mint);
+      box-shadow: 0 0 8px var(--mint);
+    }
+    .lp-title {
+      font-size: 0.8rem;
+      font-weight: 600;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .lp-time {
+      font-family: var(--mono);
+      font-size: 0.7rem;
+      color: var(--muted);
+      flex-shrink: 0;
+    }
+    .lp-ctrl {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex-shrink: 0;
+    }
+    .lp-btn {
+      height: 26px;
+      padding: 0 8px;
+      border-radius: 5px;
+      border: 1px solid var(--border);
+      background: var(--inset);
+      color: var(--text);
+      font-family: var(--sans);
+      font-size: 0.74rem;
+      cursor: pointer;
+    }
+    .lp-btn:hover { border-color: var(--border-strong); }
+    .lp-btn:disabled { opacity: 0.35; cursor: not-allowed; }
+    .lp-btn.on {
+      background: var(--mint-soft);
+      border-color: var(--mint-border);
+      color: var(--mint);
+      font-weight: 600;
+    }
+    .lp-prog {
+      width: 100%;
+      height: 4px;
+      border-radius: 99px;
+      background: var(--inset);
+      overflow: hidden;
+      cursor: pointer;
+    }
+    .lp-prog-fill {
+      width: 0%;
+      height: 100%;
+      background: var(--mint);
+      transition: width 0.12s linear;
+    }
     .star-btn {
       border: none;
       background: transparent;
@@ -864,13 +998,14 @@
       .twin-col:first-child { border-right: none; border-bottom: 1px solid var(--border); }
       .mob-bar { display: grid; }
       .whisper { right: 12px; left: 12px; bottom: 64px; max-width: none; }
+      .lecture-bar { left: 10px; right: 10px; bottom: 62px; padding: 8px 10px; }
     }
 
     /* Clean Print Cheat-Sheet */
     #print-sheet { display: none; }
     @media print {
       body { background: #fff !important; color: #000 !important; font-size: 11px !important; line-height: 1.45 !important; }
-      .shell, .modal-bg, .drawer-scrim, .mob-bar, .whisper { display: none !important; }
+      .shell, .modal-bg, .drawer-scrim, .mob-bar, .whisper, .lecture-bar { display: none !important; }
       #print-sheet { display: block !important; }
       #print-sheet .ps-head {
         border-bottom: 1.5px solid #000;
@@ -882,7 +1017,7 @@
       #print-sheet .ps-cols { column-count: 2; column-gap: 18px; }
       #print-sheet .ps-item { break-inside: avoid; border: 1px solid #ccc; padding: 8px 10px; margin-bottom: 10px; }
       #print-sheet .ps-item h3 { margin: 0 0 6px; font-size: 12px; border-bottom: 1px solid #e5e5e5; padding-bottom: 3px; }
-      #print-sheet .lab, #print-sheet .star-btn, #print-sheet .marginalia, #print-sheet .ex-turn, #print-sheet .mini-link { display: none !important; }
+      #print-sheet .lab, #print-sheet .star-btn, #print-sheet .marginalia, #print-sheet .ex-turn, #print-sheet .mini-link, #print-sheet .audio-btn, #print-sheet .ch-lecture-bar { display: none !important; }
       #print-sheet .ex-sol { display: block !important; border-left: 2px solid #000 !important; background: none !important; }
     }
   </style>
@@ -912,9 +1047,10 @@
           <span class="tb-crumb" id="tb-crumb">CH 01 數與式</span>
         </div>
         <div class="tb-right">
+          <button class="btn" id="btn-voice-mode" onclick="toggleVoiceMode()" title="切換手動點播／全自動連播聽課">🎧 聽課：手動</button>
           <button class="btn" onclick="openSearch()">搜尋 <span class="kbd hide-sm">Ctrl K</span></button>
           <button class="btn hide-sm" onclick="openTwinModal()">↔ 2D/3D 對照</button>
-          <button class="btn" id="btn-sfx" onclick="toggleSfx()" title="極輕微紙筆音效">🔇 音效</button>
+          <button class="btn hide-sm" id="btn-sfx" onclick="toggleSfx()" title="極輕微紙筆音效">🔇 音效</button>
           <button class="btn" id="btn-theme" onclick="toggleTheme()">白紙</button>
           <button class="btn hide-sm" onclick="openPrint()">列印</button>
         </div>
@@ -932,6 +1068,26 @@
     <button onclick="openTwinModal()"><span>↔</span>2D/3D</button>
     <button onclick="nextChapterMobile()"><span>→</span>下一章</button>
   </nav>
+
+  <!-- Floating Lecture Mini Player -->
+  <div class="lecture-bar" id="lecture-bar">
+    <div class="lp-row">
+      <div class="lp-info">
+        <span class="lp-dot" id="lp-dot"></span>
+        <span class="lp-title" id="lp-title">準備聽課</span>
+        <span class="lp-time" id="lp-time">0:00 / 0:00</span>
+      </div>
+      <div class="lp-ctrl">
+        <button class="lp-btn" id="lp-prev" onclick="lectureStep(-1)" title="上一節">⏮</button>
+        <button class="lp-btn on" id="lp-play" onclick="lectureTogglePlay()" title="播放／暫停">▶</button>
+        <button class="lp-btn" id="lp-next" onclick="lectureStep(1)" title="下一節">⏭</button>
+        <button class="lp-btn" id="lp-rate" onclick="cycleVoiceRate()" title="調整語速">1.0x</button>
+        <button class="lp-btn" id="lp-mode" onclick="toggleVoiceMode()" title="切換手動／全自動">手動</button>
+        <button class="lp-btn" onclick="stopLecture(true)" title="關閉播放器">✕</button>
+      </div>
+    </div>
+    <div class="lp-prog" id="lp-prog" onclick="seekLecture(event)"><div class="lp-prog-fill" id="lp-prog-fill"></div></div>
+  </div>
 
   <!-- Margin Whisper Toast -->
   <div class="whisper" id="whisper"></div>
@@ -990,6 +1146,7 @@
     const STORE_KEY = "mathA_redpen_break_v2";
     let state = {
       view: "ch", ch: 0, theme: "dark", sfx: false,
+      voiceMode: "manual", voiceRate: 1.0,
       stars: [], ans: {}, wrong: [], wrongCnt: {},
       ex: {}, labsDone: [], perfectChs: [],
       tfWrong: [], breakPts: 0, hadWeak: false
@@ -1053,6 +1210,244 @@
       save();
       applySfxBtn();
       if (state.sfx) playSfx("tick");
+    }
+
+    // ================= FIREFLY LECTURE VOICE ENGINE (MANUAL / AUTO) =================
+    const AUDIO_FALLBACK_BASE = "https://webo9804.github.io/math-a-notes/audio/";
+    const VOICE_RATES = [1.0, 1.15, 1.3, 1.5, 0.9];
+    const lectureAudio = (typeof Audio !== "undefined") ? new Audio() : null;
+    let lectureQueue = [];
+    let lectureIdx = -1;
+    let lectureCurrentId = null;
+    let lectureContinuous = false;
+    let lectureTriedFallback = false;
+
+    function fmtAudioTime(sec) {
+      if (!isFinite(sec) || sec < 0) return "0:00";
+      const m = Math.floor(sec / 60);
+      const s = Math.floor(sec % 60);
+      return `${m}:${s < 10 ? "0" : ""}${s}`;
+    }
+
+    function applyVoiceModeBtn() {
+      const isAuto = state.voiceMode === "auto";
+      const btn = document.getElementById("btn-voice-mode");
+      if (btn) {
+        btn.textContent = isAuto ? "🎧 聽課：全自動" : "🎧 聽課：手動";
+        btn.classList.toggle("mint-on", isAuto);
+      }
+      const lpMode = document.getElementById("lp-mode");
+      if (lpMode) {
+        lpMode.textContent = isAuto ? "全自動" : "手動";
+        lpMode.classList.toggle("on", isAuto);
+      }
+      const lpRate = document.getElementById("lp-rate");
+      if (lpRate) lpRate.textContent = `${(state.voiceRate || 1.0).toFixed(state.voiceRate % 1 === 0 ? 1 : 2).replace(/0$/, "")}x`;
+    }
+
+    function toggleVoiceMode() {
+      state.voiceMode = state.voiceMode === "auto" ? "manual" : "auto";
+      save();
+      applyVoiceModeBtn();
+      if (state.voiceMode === "auto") {
+        lectureContinuous = true;
+        whisper("已切換為「全自動聽課模式」：切換章節會自動連播整章重點與例題，答題後自動講解解析。", true);
+        if (state.view === "ch" && (!lectureAudio || lectureAudio.paused || !lectureCurrentId)) {
+          startChapterLecture(state.ch);
+        }
+      } else {
+        lectureContinuous = false;
+        whisper("已切換為「手動點播模式」：點擊任意 🔊 按鈕即可收聽講解。");
+      }
+      syncLectureUI();
+    }
+
+    function cycleVoiceRate() {
+      const cur = state.voiceRate || 1.0;
+      const idx = VOICE_RATES.indexOf(cur);
+      state.voiceRate = VOICE_RATES[(idx + 1) % VOICE_RATES.length];
+      save();
+      if (lectureAudio) lectureAudio.playbackRate = state.voiceRate;
+      applyVoiceModeBtn();
+    }
+
+    function buildChapterPlaylist(chIdx) {
+      const c = CHAPTERS[chIdx];
+      if (!c) return [];
+      const list = [{ id: `ch_${chIdx}`, label: `CH ${c.num} ${c.title}・章節導覽`, targetId: null }];
+      c.sections.forEach(s => {
+        list.push({ id: s.id, label: `CH ${c.num}・${s.title}`, targetId: `sec-${s.id}` });
+        if (s.examples && s.examples.length) {
+          s.examples.forEach(exId => {
+            if (EXAMPLES[exId]) list.push({ id: exId, label: `CH ${c.num}・${EXAMPLES[exId].q}`, targetId: `ex-${exId}` });
+          });
+        }
+      });
+      return list;
+    }
+
+    function startChapterLecture(chIdx, startId = null) {
+      const list = buildChapterPlaylist(chIdx);
+      if (!list.length) return;
+      lectureQueue = list;
+      lectureContinuous = true;
+      const found = startId ? list.findIndex(x => x.id === startId) : 0;
+      lectureIdx = found >= 0 ? found : 0;
+      playQueueCurrent(false);
+    }
+
+    function playAudioItem(id, label = "", targetId = null) {
+      if (!lectureAudio) return;
+      if (lectureCurrentId === id && lectureAudio.src) {
+        if (lectureAudio.paused) {
+          lectureAudio.play().catch(() => {});
+        } else {
+          lectureAudio.pause();
+        }
+        syncLectureUI();
+        return;
+      }
+      if (state.voiceMode === "auto" && state.view === "ch") {
+        const list = buildChapterPlaylist(state.ch);
+        const found = list.findIndex(x => x.id === id);
+        if (found >= 0) {
+          lectureQueue = list;
+          lectureIdx = found;
+          lectureContinuous = true;
+          playQueueCurrent(false);
+          return;
+        }
+      }
+      lectureQueue = [{ id, label: label || id, targetId }];
+      lectureIdx = 0;
+      lectureContinuous = false;
+      playQueueCurrent(false);
+    }
+
+    function playQueueCurrent(autoScroll = true) {
+      if (!lectureAudio || lectureIdx < 0 || lectureIdx >= lectureQueue.length) return;
+      const item = lectureQueue[lectureIdx];
+      lectureCurrentId = item.id;
+      lectureTriedFallback = false;
+      lectureAudio.pause();
+      lectureAudio.src = `audio/${item.id}.mp3`;
+      lectureAudio.playbackRate = state.voiceRate || 1.0;
+      const bar = document.getElementById("lecture-bar");
+      if (bar) bar.classList.add("show");
+      syncLectureUI();
+      if (autoScroll && item.targetId) {
+        const target = document.getElementById(item.targetId);
+        if (target) target.scrollIntoView({ behavior: "smooth", block: "center" });
+      }
+      const p = lectureAudio.play();
+      if (p && typeof p.catch === "function") {
+        p.catch(() => {
+          syncLectureUI();
+        });
+      }
+    }
+
+    function lectureTogglePlay() {
+      if (!lectureAudio) return;
+      if (!lectureCurrentId) {
+        startChapterLecture(state.ch);
+        return;
+      }
+      if (lectureAudio.paused) lectureAudio.play().catch(() => {});
+      else lectureAudio.pause();
+      syncLectureUI();
+    }
+
+    function lectureStep(delta) {
+      if (!lectureQueue.length) return;
+      const nxt = lectureIdx + delta;
+      if (nxt >= 0 && nxt < lectureQueue.length) {
+        lectureIdx = nxt;
+        playQueueCurrent(true);
+      }
+    }
+
+    function seekLecture(ev) {
+      if (!lectureAudio || !isFinite(lectureAudio.duration) || lectureAudio.duration <= 0) return;
+      const rect = ev.currentTarget.getBoundingClientRect();
+      const ratio = Math.max(0, Math.min(1, (ev.clientX - rect.left) / rect.width));
+      lectureAudio.currentTime = ratio * lectureAudio.duration;
+      syncLectureUI();
+    }
+
+    function stopLecture(hideBar = false) {
+      if (lectureAudio) {
+        lectureAudio.pause();
+        lectureAudio.currentTime = 0;
+      }
+      lectureCurrentId = null;
+      if (hideBar) {
+        const bar = document.getElementById("lecture-bar");
+        if (bar) bar.classList.remove("show");
+      }
+      syncLectureUI();
+    }
+
+    function syncLectureUI() {
+      const isPlaying = !!(lectureAudio && !lectureAudio.paused && !lectureAudio.ended && lectureCurrentId);
+      const item = (lectureIdx >= 0 && lectureIdx < lectureQueue.length) ? lectureQueue[lectureIdx] : null;
+      const titleEl = document.getElementById("lp-title");
+      const timeEl = document.getElementById("lp-time");
+      const dotEl = document.getElementById("lp-dot");
+      const playEl = document.getElementById("lp-play");
+      const prevEl = document.getElementById("lp-prev");
+      const nextEl = document.getElementById("lp-next");
+      const fillEl = document.getElementById("lp-prog-fill");
+      if (titleEl && item) {
+        const seq = lectureQueue.length > 1 ? `(${lectureIdx + 1}/${lectureQueue.length}) ` : "";
+        titleEl.textContent = `${seq}${item.label}`;
+      }
+      if (timeEl && lectureAudio) {
+        timeEl.textContent = `${fmtAudioTime(lectureAudio.currentTime)} / ${fmtAudioTime(lectureAudio.duration)}`;
+      }
+      if (dotEl) dotEl.classList.toggle("live", isPlaying);
+      if (playEl) playEl.textContent = isPlaying ? "⏸" : "▶";
+      if (prevEl) prevEl.disabled = lectureIdx <= 0;
+      if (nextEl) nextEl.disabled = lectureIdx < 0 || lectureIdx >= lectureQueue.length - 1;
+      if (fillEl && lectureAudio) {
+        const pct = (isFinite(lectureAudio.duration) && lectureAudio.duration > 0) ? (lectureAudio.currentTime / lectureAudio.duration) * 100 : 0;
+        fillEl.style.width = `${pct}%`;
+      }
+      document.querySelectorAll(".sec.speaking, .ex-card.speaking").forEach(el => el.classList.remove("speaking"));
+      if (isPlaying && item && item.targetId) {
+        const t = document.getElementById(item.targetId);
+        if (t) t.classList.add("speaking");
+      }
+      document.querySelectorAll(".audio-btn[data-aid]").forEach(btn => {
+        const active = isPlaying && btn.dataset.aid === lectureCurrentId;
+        btn.classList.toggle("playing", active);
+        if (btn.dataset.label) btn.textContent = active ? "⏸ 播放中" : btn.dataset.label;
+      });
+    }
+
+    if (lectureAudio) {
+      lectureAudio.addEventListener("play", syncLectureUI);
+      lectureAudio.addEventListener("pause", syncLectureUI);
+      lectureAudio.addEventListener("timeupdate", syncLectureUI);
+      lectureAudio.addEventListener("loadedmetadata", syncLectureUI);
+      lectureAudio.addEventListener("ended", () => {
+        if (lectureContinuous && lectureIdx + 1 < lectureQueue.length) {
+          lectureIdx++;
+          playQueueCurrent(true);
+        } else {
+          syncLectureUI();
+        }
+      });
+      lectureAudio.addEventListener("error", () => {
+        if (!lectureTriedFallback && lectureCurrentId && typeof location !== "undefined" && location.protocol === "file:") {
+          lectureTriedFallback = true;
+          lectureAudio.src = `${AUDIO_FALLBACK_BASE}${lectureCurrentId}.mp3`;
+          lectureAudio.playbackRate = state.voiceRate || 1.0;
+          lectureAudio.play().catch(() => {});
+          return;
+        }
+        syncLectureUI();
+      });
     }
 
     let whisperTimer = null;
@@ -1215,7 +1610,10 @@
       const body = document.getElementById("twin-body");
       body.innerHTML = TWINS.map((t, i) => `
         <div class="twin-card" id="twin-${i}" style="${focusIdx === i ? 'border-color:var(--crimson);' : ''}">
-          <div class="twin-head">${t.title}</div>
+          <div class="twin-head">
+            <span>${t.title}</span>
+            <button class="mini-link audio-btn" data-aid="twin_${i}" data-label="🔊 聽對照" onclick="playAudioItem('twin_${i}','${t.title.replace(/'/g,"\\'")}')">🔊 聽對照</button>
+          </div>
           <div class="twin-grid">
             <div class="twin-col"><div class="twin-tag">2D 平面</div>${t.d2}</div>
             <div class="twin-col"><div class="twin-tag">3D 空間</div>${t.d3}</div>
@@ -1507,7 +1905,10 @@
         <div class="ex-card" id="ex-${id}">
           <div class="ex-head">
             <div class="ex-q">${e.q}</div>
-            ${!solved ? `<button class="mini-link" onclick="peekEx('${id}')">偷看詳解</button>` : `<span style="font-size:0.75rem;color:${done ? 'var(--mint)' : 'var(--crimson)'};">${done ? '✓ 已破關' : '已偷看'}</span>`}
+            <div style="display:flex;align-items:center;gap:6px;flex-shrink:0;">
+              <button class="mini-link audio-btn" data-aid="${id}" data-label="🔊 聽詳解" onclick="playAudioItem('${id}','${e.q.replace(/'/g,"\\'")}','ex-${id}')">🔊 聽詳解</button>
+              ${!solved ? `<button class="mini-link" onclick="peekEx('${id}')">偷看詳解</button>` : `<span style="font-size:0.75rem;color:${done ? 'var(--mint)' : 'var(--crimson)'};">${done ? '✓ 已破關' : '已偷看'}</span>`}
+            </div>
           </div>
           <div class="ex-setup">${e.setup}</div>
           <div class="ex-turn">
@@ -2589,10 +2990,13 @@
       renderSidebar();
       renderPage();
       window.scrollTo({ top: 0, behavior: "instant" });
+      if (state.voiceMode === "auto") startChapterLecture(idx);
+      else stopLecture(false);
     }
 
     function openWeakView() {
       clearTFTimer();
+      stopLecture(false);
       state.view = "weak";
       weakEnterTime = Date.now();
       kbdCardIdx = -1;
@@ -2606,6 +3010,7 @@
     function openTFView() {
       checkFastEscapeWeak();
       clearTFTimer();
+      stopLecture(false);
       state.view = "tf";
       tfIdx = 0; tfStreak = 0; tfScore = 0; tfLocked = false;
       kbdCardIdx = -1;
@@ -2637,6 +3042,10 @@
             <div class="ch-num">CHAPTER ${c.num} / ${CHAPTERS.length}</div>
             <h1 class="ch-title">${c.em} ${c.title}</h1>
             <p class="ch-desc">${c.desc}</p>
+            <div class="ch-lecture-bar">
+              <button class="btn mint-on" onclick="startChapterLecture(${state.ch})">▶ 聽本章完整上課（連播）</button>
+              <button class="btn audio-btn" data-aid="ch_${state.ch}" data-label="🔊 章節導覽" onclick="playAudioItem('ch_${state.ch}','CH ${c.num} ${c.title}・章節導覽')">🔊 章節導覽</button>
+            </div>
           </div>
           <aside class="marginalia" id="ch-intro-note"><strong>💬 紅筆前言：</strong>${stageReply("chIntro", c.intro)}</aside>
         </header>
@@ -2646,6 +3055,7 @@
               <div class="sec-top">
                 <h2 class="sec-h2">${s.title}</h2>
                 <div class="sec-actions">
+                  <button class="mini-link audio-btn" data-aid="${s.id}" data-label="🔊 聽講" onclick="playAudioItem('${s.id}','CH ${c.num}・${s.title.replace(/'/g,"\\'")}','sec-${s.id}')">🔊 聽講</button>
                   ${s.twin !== undefined ? `<button class="mini-link" onclick="openTwinModal(${s.twin})">↔ 2D/3D 對照</button>` : ""}
                   <button class="star-btn ${state.stars.includes(s.id) ? 'starred' : ''}" title="加入弱點本" onclick="toggleStar('${s.id}')">${state.stars.includes(s.id) ? '★' : '☆'}</button>
                 </div>
@@ -2664,6 +3074,7 @@
           <button class="btn" ${state.ch === CHAPTERS.length - 1 ? 'disabled' : ''} onclick="selectCh(${state.ch + 1})">下一章 →</button>
         </footer>`;
       initLabs();
+      syncLectureUI();
     }
 
     function renderQuizCard(q) {
@@ -2684,7 +3095,7 @@
             }).join("")}
           </div>
           <div class="q-fb ${isOk ? 'ok' : ''}" style="display:${answered ? 'block' : 'none'}">
-            ${answered ? (isOk ? stageReply("quizOk", q.ok) : stageReply("quizBad", q.bad)) : ""}
+            ${answered ? `${isOk ? stageReply("quizOk", q.ok) : stageReply("quizBad", q.bad)} <button class="mini-link audio-btn" style="margin-left:8px;" data-aid="${q.id}" data-label="🔊 聽解析" onclick="playAudioItem('${q.id}','觀念解析')">🔊 聽解析</button>` : ""}
           </div>
         </div>`;
     }
@@ -2719,15 +3130,16 @@
             }).join("")}
           </section>` : ""}
         ${starCards.map(x => `
-          <section class="sec">
+          <section class="sec" id="sec-${x.s.id}">
             <div class="sec-body">
-              <div class="sec-top"><h2 class="sec-h2">${x.c.em} CH ${x.c.num}・${x.s.title}</h2><button class="star-btn starred" onclick="toggleStar('${x.s.id}')">★</button></div>
+              <div class="sec-top"><h2 class="sec-h2">${x.c.em} CH ${x.c.num}・${x.s.title}</h2><div class="sec-actions"><button class="mini-link audio-btn" data-aid="${x.s.id}" data-label="🔊 聽講" onclick="playAudioItem('${x.s.id}','CH ${x.c.num}・${x.s.title.replace(/'/g,"\\'")}','sec-${x.s.id}')">🔊 聽講</button><button class="star-btn starred" onclick="toggleStar('${x.s.id}')">★</button></div></div>
               ${renderSectionBody(x.s)}
             </div>
             <aside class="marginalia">${x.s.margin}</aside>
           </section>`).join("")}
         ${!starCards.length && !wrongQs.length ? `<p style="color:var(--muted);margin-top:26px;">目前乾乾淨淨！去各章點右上角 ☆ 收藏易忘公式，或去刷題看看吧。</p>` : ""}`;
       initLabs();
+      syncLectureUI();
     }
 
     // ================= QUIZ & EXAMPLE INTERACTIONS =================
@@ -2775,6 +3187,7 @@
       renderSidebar();
       const el = document.getElementById(`q-${qid}`);
       if (el) el.outerHTML = renderQuizCard(q);
+      if (state.voiceMode === "auto") playAudioItem(qid, "觀念解析");
     }
 
     function retryWrongQuiz(qid, idx) {
@@ -2817,6 +3230,7 @@
         const el = document.getElementById(`ex-${id}`);
         if (el) el.outerHTML = renderEx(id);
         if (firstTry) addBreak(1, stageReply("exOk"));
+        if (state.voiceMode === "auto") playAudioItem(id, e.q, `ex-${id}`);
       } else {
         state.ex[id].wrongIdx = idx;
         playSfx("cross");
@@ -2827,12 +3241,14 @@
     }
 
     function peekEx(id) {
+      const e = EXAMPLES[id];
       state.ex[id] = { peek: true };
       playSfx("flip");
       save();
       const el = document.getElementById(`ex-${id}`);
       if (el) el.outerHTML = renderEx(id);
       whisper(stageReply("exPeek"));
+      if (state.voiceMode === "auto" && e) playAudioItem(id, e.q, `ex-${id}`);
     }
 
     // ================= 3-SECOND TRUE/FALSE BLITZ =================
@@ -2921,11 +3337,21 @@
         fb.textContent = val === null ? `⏱ 超時了啦雜魚♡ ${item.fb}` : stageReply("tfBad", item.fb);
       }
       fb.style.display = "block";
+      const playTfBtn = document.createElement("button");
+      playTfBtn.className = "mini-link audio-btn";
+      playTfBtn.style.marginLeft = "8px";
+      playTfBtn.dataset.aid = item.id;
+      playTfBtn.dataset.label = "🔊 聽解析";
+      playTfBtn.textContent = "🔊 聽解析";
+      playTfBtn.onclick = () => playAudioItem(item.id, "是非題解析");
+      fb.appendChild(playTfBtn);
+      if (state.voiceMode === "auto") playAudioItem(item.id, "是非題解析");
       const nxt = document.getElementById("tf-next");
       if (nxt) nxt.style.display = "inline-flex";
     }
 
     function nextTF() {
+      stopLecture(false);
       tfIdx++;
       renderTF();
     }
@@ -3406,6 +3832,7 @@
     // ================= INIT =================
     applyTheme();
     applySfxBtn();
+    applyVoiceModeBtn();
     renderSidebar();
     renderPage();
   </script>
