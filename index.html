@@ -1540,6 +1540,7 @@
       tfWrong: [], breakPts: 0, hadWeak: false, listened: []
     };
     try { const s = JSON.parse(localStorage.getItem(STORE_KEY)); if (s) state = { ...state, ...s }; } catch (e) {}
+    if (state.view === "tf") state.view = "ch";
     const save = () => { try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); } catch (e) {} };
 
     // ================= WEB AUDIO PAPER/PEN SFX (MUTED BY DEFAULT) =================
@@ -1634,7 +1635,10 @@
         lpMode.classList.toggle("on", isAuto);
       }
       const lpRate = document.getElementById("lp-rate");
-      if (lpRate) lpRate.textContent = `${(state.voiceRate || 1.0).toFixed(state.voiceRate % 1 === 0 ? 1 : 2).replace(/0$/, "")}x`;
+      if (lpRate) {
+        const r = state.voiceRate || 1.0;
+        lpRate.textContent = `${Number.isInteger(r) ? r.toFixed(1) : String(r)}x`;
+      }
       applyVoiceVolume();
     }
 
@@ -3409,7 +3413,7 @@
       document.getElementById("page").innerHTML = `
         <header class="ch-header">
           <div>
-            <div class="ch-num">Chapter ${c.num} — ${CHAPTERS.length}</div>
+            <div class="ch-num">Chapter ${c.num} / ${CHAPTERS.length}</div>
             <h1 class="ch-title">${c.title}</h1>
             <p class="ch-desc">${c.desc}</p>
             <div class="ch-lecture-bar">
