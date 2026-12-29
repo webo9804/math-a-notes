@@ -1313,7 +1313,7 @@
       .main { margin-left: 0; }
       .menu-btn { display: inline-flex; }
       .topbar { padding: 0 14px; }
-      .page { padding: 24px 16px 110px; }
+      .page { padding: 24px 16px 152px; }
       .hide-sm { display: none; }
       .q-opts, .twin-grid, .fig-grid { grid-template-columns: 1fr; }
       .twin-col:first-child { border-right: none; border-bottom: 1px solid var(--border); }
@@ -1321,6 +1321,11 @@
       .whisper { right: 12px; left: 12px; bottom: 68px; max-width: none; }
       .lecture-bar { left: 10px; right: 10px; bottom: 64px; }
       .lp-row { padding: 8px 10px; gap: 8px; }
+    }
+    @media (max-width: 560px) {
+      .lp-row { flex-wrap: wrap; gap: 6px; padding: 8px 12px; }
+      .lp-info { flex: 1 0 100%; justify-content: space-between; }
+      .lp-ctrl { width: 100%; justify-content: space-between; }
     }
 
     /* Clean Print Cheat-Sheet */
@@ -1604,7 +1609,7 @@
 
     // ================= FIREFLY LECTURE VOICE ENGINE (MANUAL / AUTO) =================
     const AUDIO_FALLBACK_BASE = "https://webo9804.github.io/math-a-notes/audio/";
-    const AUDIO_CACHE_VER = "v5";
+    const AUDIO_CACHE_VER = "v6";
     const VOICE_RATES = [1.0, 1.15, 1.3, 1.5, 0.9];
     const lectureAudio = (typeof Audio !== "undefined") ? new Audio() : null;
     let lectureQueue = [];
