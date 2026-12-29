@@ -458,6 +458,17 @@
       background: var(--mint);
       transition: width 0.12s linear;
     }
+    .lp-vol-wrap {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .lp-vol {
+      width: 62px;
+      height: 4px;
+      accent-color: var(--mint);
+      cursor: pointer;
+    }
     .star-btn {
       border: none;
       background: transparent;
@@ -1081,6 +1092,10 @@
         <button class="lp-btn" id="lp-prev" onclick="lectureStep(-1)" title="上一節">⏮</button>
         <button class="lp-btn on" id="lp-play" onclick="lectureTogglePlay()" title="播放／暫停">▶</button>
         <button class="lp-btn" id="lp-next" onclick="lectureStep(1)" title="下一節">⏭</button>
+        <span class="lp-vol-wrap" title="調整講課音量">
+          <button class="lp-btn" id="lp-mute" onclick="toggleVoiceMute()" style="padding:0 6px;">🔉</button>
+          <input class="lp-vol hide-sm" id="lp-vol" type="range" min="0" max="100" step="5" value="75" oninput="setVoiceVol(this.value)" />
+        </span>
         <button class="lp-btn" id="lp-rate" onclick="cycleVoiceRate()" title="調整語速">1.0x</button>
         <button class="lp-btn" id="lp-mode" onclick="toggleVoiceMode()" title="切換手動／全自動">手動</button>
         <button class="lp-btn" onclick="stopLecture(true)" title="關閉播放器">✕</button>
@@ -1146,7 +1161,7 @@
     const STORE_KEY = "mathA_redpen_break_v2";
     let state = {
       view: "ch", ch: 0, theme: "dark", sfx: false,
-      voiceMode: "manual", voiceRate: 1.0,
+      voiceMode: "manual", voiceRate: 1.0, voiceVol: 0.75, voiceMuted: false,
       stars: [], ans: {}, wrong: [], wrongCnt: {},
       ex: {}, labsDone: [], perfectChs: [],
       tfWrong: [], breakPts: 0, hadWeak: false
@@ -1214,6 +1229,7 @@
 
     // ================= FIREFLY LECTURE VOICE ENGINE (MANUAL / AUTO) =================
     const AUDIO_FALLBACK_BASE = "https://webo9804.github.io/math-a-notes/audio/";
+    const AUDIO_CACHE_VER = "v2";
     const VOICE_RATES = [1.0, 1.15, 1.3, 1.5, 0.9];
     const lectureAudio = (typeof Audio !== "undefined") ? new Audio() : null;
     let lectureQueue = [];
@@ -1243,6 +1259,34 @@
       }
       const lpRate = document.getElementById("lp-rate");
       if (lpRate) lpRate.textContent = `${(state.voiceRate || 1.0).toFixed(state.voiceRate % 1 === 0 ? 1 : 2).replace(/0$/, "")}x`;
+      applyVoiceVolume();
+    }
+
+    function applyVoiceVolume() {
+      const vol = typeof state.voiceVol === "number" ? Math.max(0, Math.min(1, state.voiceVol)) : 0.75;
+      const muted = !!state.voiceMuted;
+      if (lectureAudio) {
+        lectureAudio.volume = vol;
+        lectureAudio.muted = muted;
+      }
+      const slider = document.getElementById("lp-vol");
+      if (slider) slider.value = String(Math.round(vol * 100));
+      const mBtn = document.getElementById("lp-mute");
+      if (mBtn) mBtn.textContent = (muted || vol === 0) ? "🔇" : (vol < 0.5 ? "🔈" : "🔉");
+    }
+
+    function setVoiceVol(pct) {
+      const v = Math.max(0, Math.min(1, parseFloat(pct) / 100));
+      state.voiceVol = v;
+      if (v > 0 && state.voiceMuted) state.voiceMuted = false;
+      save();
+      applyVoiceVolume();
+    }
+
+    function toggleVoiceMute() {
+      state.voiceMuted = !state.voiceMuted;
+      save();
+      applyVoiceVolume();
     }
 
     function toggleVoiceMode() {
@@ -1330,8 +1374,9 @@
       lectureCurrentId = item.id;
       lectureTriedFallback = false;
       lectureAudio.pause();
-      lectureAudio.src = `audio/${item.id}.mp3`;
+      lectureAudio.src = `audio/${item.id}.mp3?${AUDIO_CACHE_VER}`;
       lectureAudio.playbackRate = state.voiceRate || 1.0;
+      applyVoiceVolume();
       const bar = document.getElementById("lecture-bar");
       if (bar) bar.classList.add("show");
       syncLectureUI();
@@ -1441,8 +1486,9 @@
       lectureAudio.addEventListener("error", () => {
         if (!lectureTriedFallback && lectureCurrentId && typeof location !== "undefined" && location.protocol === "file:") {
           lectureTriedFallback = true;
-          lectureAudio.src = `${AUDIO_FALLBACK_BASE}${lectureCurrentId}.mp3`;
+          lectureAudio.src = `${AUDIO_FALLBACK_BASE}${lectureCurrentId}.mp3?${AUDIO_CACHE_VER}`;
           lectureAudio.playbackRate = state.voiceRate || 1.0;
+          applyVoiceVolume();
           lectureAudio.play().catch(() => {});
           return;
         }
