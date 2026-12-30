@@ -646,9 +646,45 @@
     }
     .frac .num { border-bottom: 1px solid currentColor; padding: 0 4px 1px; }
     .frac .den { padding: 1px 4px 0; }
-    .sqrt { display: inline-flex; align-items: stretch; vertical-align: middle; margin: 0 2px; }
-    .sqrt::before { content: "√"; font-size: 1.05em; line-height: 1.05; margin-right: 1px; }
-    .sqrt > span { border-top: 1px solid currentColor; padding: 1px 3px 0; line-height: 1.15; }
+    .sqrt {
+      display: inline-flex;
+      align-items: stretch;
+      vertical-align: middle;
+      margin: 0 2px;
+      position: relative;
+      padding-left: 0.74em;
+      line-height: 1.2;
+    }
+    .sqrt.has-idx {
+      padding-left: 0.92em;
+    }
+    .sqrt-idx {
+      position: absolute;
+      left: 0;
+      top: 0.06em;
+      font-size: 0.58em;
+      line-height: 1;
+      z-index: 1;
+    }
+    .sqrt-svg {
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 0.74em;
+      height: 100%;
+      overflow: visible;
+      pointer-events: none;
+    }
+    .sqrt.has-idx .sqrt-svg {
+      left: 0.18em;
+    }
+    .sqrt-in {
+      border-top: 1.35px solid currentColor;
+      padding: 2px 3px 0 2px;
+      display: inline-flex;
+      align-items: center;
+      line-height: 1.2;
+    }
     .overline { border-top: 1px solid currentColor; display: inline-block; line-height: 1.05; }
     .vec { position: relative; display: inline-block; padding-top: 5px; line-height: 1.05; }
     .vec::before { content: "→"; position: absolute; top: -5px; left: 50%; transform: translateX(-50%); font-size: 0.64em; color: var(--crimson); }
@@ -1527,7 +1563,62 @@
 
     // ================= PURE HTML/CSS MATH HELPERS =================
     const F = (n, d) => `<span class="frac"><span class="num">${n}</span><span class="den">${d}</span></span>`;
-    const SQ = x => `<span class="sqrt"><span>${x}</span></span>`;
+    const SQ = (x, idx = "") => `<span class="sqrt${idx ? " has-idx" : ""}">${idx ? `<sup class="sqrt-idx">${idx}</sup>` : ""}<svg class="sqrt-svg" viewBox="0 0 14 28" preserveAspectRatio="none" aria-hidden="true"><path d="M0.8 16.5 L4.0 14.5 L7.2 26.2 L12.8 0.55 L14.8 0.55" fill="none" stroke="currentColor" stroke-width="1.35" vector-effect="non-scaling-stroke" stroke-linejoin="round" stroke-linecap="round"/></svg><span class="sqrt-in">${x}</span></span>`;
+
+    function formatRadText(raw) {
+      const esc = s => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+      let out = "", i = 0;
+      while (i < raw.length) {
+        const ch = raw[i];
+        if (ch === "√" || ch === "∛") {
+          const idx = ch === "∛" ? "3" : "";
+          const next = raw[i + 1];
+          if (next === "(") {
+            let depth = 1, j = i + 2;
+            while (j < raw.length && depth > 0) {
+              if (raw[j] === "(") depth++;
+              else if (raw[j] === ")") depth--;
+              j++;
+            }
+            if (depth === 0) {
+              const inner = raw.slice(i + 2, j - 1);
+              out += SQ(formatRadText(inner), idx);
+              i = j;
+              continue;
+            }
+          }
+          const m = raw.slice(i + 1).match(/^([0-9]+(?:\.[0-9]+)?|[A-Za-z]{1,2}[²³⁴]?)/);
+          if (m) {
+            out += SQ(esc(m[1]), idx);
+            i += 1 + m[1].length;
+            continue;
+          }
+        }
+        out += esc(ch);
+        i++;
+      }
+      return out;
+    }
+
+    function upgradeRadicals(root) {
+      if (!root || typeof document.createTreeWalker !== "function") return;
+      const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+      const targets = [];
+      let n;
+      while ((n = walker.nextNode())) {
+        if (!n.nodeValue || (!n.nodeValue.includes("√") && !n.nodeValue.includes("∛"))) continue;
+        const p = n.parentElement;
+        if (!p || p.closest("svg, script, style, code, textarea, input, .sqrt-idx")) continue;
+        targets.push(n);
+      }
+      targets.forEach(node => {
+        const span = document.createElement("span");
+        span.innerHTML = formatRadText(node.nodeValue);
+        const frag = document.createDocumentFragment();
+        while (span.firstChild) frag.appendChild(span.firstChild);
+        node.parentNode.replaceChild(frag, node);
+      });
+    }
     const V = x => `<span class="vec">${x}</span>`;
     const OV = x => `<span class="overline">${x}</span>`;
     const M2 = (a,b,c,d) => `<span class="mat c2"><span>${a}</span><span>${b}</span><span>${c}</span><span>${d}</span></span>`;
@@ -1609,7 +1700,7 @@
 
     // ================= FIREFLY LECTURE VOICE ENGINE (MANUAL / AUTO) =================
     const AUDIO_FALLBACK_BASE = "https://webo9804.github.io/math-a-notes/audio/";
-    const AUDIO_CACHE_VER = "v6";
+    const AUDIO_CACHE_VER = "v7";
     const VOICE_RATES = [1.0, 1.15, 1.3, 1.5, 0.9];
     const lectureAudio = (typeof Audio !== "undefined") ? new Audio() : null;
     let lectureQueue = [];
@@ -2008,6 +2099,7 @@
           </div>
           <div class="twin-note"><strong>要點：</strong>${t.note}</div>
         </div>`).join("");
+      upgradeRadicals(body);
       document.getElementById("twin-modal").classList.add("open");
       if (focusIdx !== undefined) {
         const el = document.getElementById(`twin-${focusIdx}`);
@@ -2043,7 +2135,7 @@
         opts: ["a = 5（因 2 < √7 < 3）", "a = 6（因 √7 ≈ 3）"],
         ans: 0,
         roast: "由 √4 = 2 < √7 < √9 = 3 可知 3 + √7 ≈ 5.64，整數部分應為 5。",
-        sol: `<span class="m">${SQ("7+9+2√63")} = 3 + √7 ≈ 5.64</span> ⇒ <strong>a = 5</strong>，<strong>b = (3+√7)−5 = √7 − 2</strong>。有理化 <span class="m">${F("3", "√7−2")} = √7 + 2</span>，故原式 = <span class="m">10 + (√7−2) − (√7+2) = <strong>6</strong></span>。`
+        sol: `<span class="m">${SQ(`7+9+2${SQ("63")}`)} = 3 + ${SQ("7")} ≈ 5.64</span> ⇒ <strong>a = 5</strong>，<strong>b = (3+${SQ("7")})−5 = ${SQ("7")} − 2</strong>。有理化 <span class="m">${F("3", `${SQ("7")}−2`)} = ${SQ("7")} + 2</span>，故原式 = <span class="m">10 + (${SQ("7")}−2) − (${SQ("7")}+2) = <strong>6</strong></span>。`
       },
       ex1_8: {
         q: "例⑧ 絕對值不等式反推係數",
@@ -2381,7 +2473,8 @@
                   <text x="125" y="126" fill="currentColor" font-size="12">a</text>
                   <text x="248" y="126" fill="currentColor" font-size="12">b</text>
                   <text x="155" y="64" fill="var(--mint)" font-size="12" font-weight="700">(a+b)/2</text>
-                  <text x="223" y="72" fill="var(--crimson)" font-size="12" font-weight="700">√(ab)</text>
+                  <path d="M 222 67 L 224.5 65.5 L 226.5 72.5 L 230.5 59.5 L 249 59.5" fill="none" stroke="var(--crimson)" stroke-width="1.35" stroke-linejoin="round" stroke-linecap="round"/>
+                  <text x="232" y="72" fill="var(--crimson)" font-size="12" font-weight="700">ab</text>
                 </svg>
                 <div class="fig-cap">半圓半徑 (a+b)/2 ≥ 垂線高 √(ab)，當 a = b 時重合</div>
               </div>
@@ -2407,7 +2500,7 @@
             margin: "解對數不等式兩大步驟：① <strong>先限定真數 &gt; 0</strong>；② <strong>底數 0 &lt; a &lt; 1 去對數須變號</strong>。",
             body: `
               <div class="f-grid">
-                <div class="f-box"><div class="f-label">負指數與分數指數</div><span class="m">a⁻ⁿ = ${F("1","aⁿ")}</span>；<span class="m">aⁿ/ᵏ = (ᵏ√a)ⁿ</span>；<span class="m">a⁻ⁿ/ᵏ = ${F("1","(ᵏ√a)ⁿ")}</span></div>
+                <div class="f-box"><div class="f-label">負指數與分數指數</div><span class="m">a⁻ⁿ = ${F("1","aⁿ")}</span>；<span class="m">aⁿ/ᵏ = (${SQ("a","k")})ⁿ</span>；<span class="m">a⁻ⁿ/ᵏ = ${F("1",`(${SQ("a","k")})ⁿ`)}</span></div>
                 <div class="f-box"><div class="f-label">指對互化與有意義條件</div><span class="m">aᵇ = c ⇔ b = logₐc</span><br/>條件：<strong>a &gt; 0, a ≠ 1, c &gt; 0</strong></div>
               </div>
               <ul class="pts">
@@ -2458,7 +2551,7 @@
             margin: "分貝 40→80 差 10⁴ 倍、地震規模 +1 能量變 10√10 倍，這兩題考出來直接秒殺。",
             body: `
               <ul class="pts">
-                <li><strong>夾逼與半衰期</strong>：<span class="m">a = ∛10 ⇒ a⁵ = 10∛100</span>，因 <span class="m">4.5³ = 91.125 &lt; 100 &lt; 125</span> ⇒ <strong>45 &lt; a⁵ &lt; 50</strong>；128g 每 20 分減半，1.5hr (4.5次) 剩 <strong>4√2 g</strong>。</li>
+                <li><strong>夾逼與半衰期</strong>：<span class="m">a = ${SQ("10","3")} ⇒ a⁵ = 10${SQ("100","3")}</span>，因 <span class="m">4.5³ = 91.125 &lt; 100 &lt; 125</span> ⇒ <strong>45 &lt; a⁵ &lt; 50</strong>；128g 每 20 分減半，1.5hr (4.5次) 剩 <strong>4${SQ("2")} g</strong>。</li>
                 <li><strong>分貝與地震</strong>：<span class="m">d(I)=10 log(I/I₀)</span>，40 與 80 dB 差 <strong>10⁴ 倍</strong>；<span class="m">log E = 11.8+1.5r</span>，規模 +1 能量變 <strong>10√10 倍</strong>；<span class="m">n &lt; log 5432100 &lt; n+1 ⇒ n = 6</span>。</li>
               </ul>`,
             examples: ["ex2_1", "ex2_6", "ex2_10"]
@@ -2631,7 +2724,8 @@
                     <text x="64" y="92" fill="currentColor" font-size="10" font-weight="700">O</text>
                     <text x="86" y="27" fill="var(--mint)" font-size="10" font-weight="700">T (切點⊥)</text>
                     <text x="184" y="93" fill="var(--crimson)" font-size="10" font-weight="700">P</text>
-                    <text x="128" y="47" fill="var(--crimson)" font-size="9.5" font-weight="700">√(OP²−r²)</text>
+                    <path d="M 126 43 L 128 41.8 L 129.8 47.2 L 133.2 36.2 L 175 36.2" fill="none" stroke="var(--crimson)" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="round"/>
+                    <text x="135" y="47" fill="var(--crimson)" font-size="9.5" font-weight="700">OP²−r²</text>
                     <text x="72" y="55" fill="var(--mint)" font-size="9.5">r</text>
                   </svg>
                   <div class="fig-cap">切線段長 PT = √(OP² − r²)</div>
@@ -2783,7 +2877,7 @@
                   <tr><td>和差角</td><td>sin(A±B) = sinA cosB ± cosA sinB；cos(A±B) = cosA cosB <strong>∓</strong> sinA sinB（相反！）<br/>tan(A±B) = ${F("tanA ± tanB", "1 ∓ tanA tanB")}</td></tr>
                   <tr><td>二倍角</td><td>sin2θ = 2sinθcosθ；cos2θ = 2cos²θ−1 = 1−2sin²θ = cos²θ−sin²θ；tan2θ = ${F("2tanθ","1−tan²θ")}</td></tr>
                   <tr><td>三倍角</td><td>sin3θ = 3sinθ − 4sin³θ；cos3θ = 4cos³θ − 3cosθ</td></tr>
-                  <tr><td>半角</td><td>sin(θ/2) = ±√((1−cosθ)/2)；cos(θ/2) = ±√((1+cosθ)/2)；tan(θ/2) = ${F("sinθ","1+cosθ")}</td></tr>
+                  <tr><td>半角</td><td>sin(θ/2) = ±${SQ(F("1−cosθ","2"))}；cos(θ/2) = ±${SQ(F("1+cosθ","2"))}；tan(θ/2) = ${F("sinθ","1+cosθ")}</td></tr>
                 </tbody>
               </table></div>
               <div class="fig-grid">
@@ -3008,7 +3102,7 @@
             body: `
               <div class="f-grid">
                 <div class="f-box"><div class="f-label">長方體模型＆錐體體積</div>三兩兩垂直向量張成長方體：<br/>對角線 = <span class="m">${SQ("a²+b²+c²")}</span>；正方體 = <span class="m">√3 k</span><br/>錐體體積 = <strong>1/3 × 底面積 × 高</strong></div>
-                <div class="f-box"><div class="f-label">正四面體（稜長 a）必背五寶</div>兩面角 <span class="m">cosθ = <strong>${F("1","3")}</strong></span>｜高 <span class="m">h = <strong>${F("√6","3")}a</strong></span><br/>體積 <span class="m">V = <strong>${F("√2","12")}a³</strong></span><br/>外接球 R = <span class="m"><strong>${F("√6","4")}a</strong></span>｜內切球 r = <span class="m"><strong>${F("√6","12")}a</strong></span></div>
+                <div class="f-box"><div class="f-label">正四面體（稜長 a）必背五寶</div>兩面角 <span class="m">cosθ = <strong>${F("1","3")}</strong></span>｜高 <span class="m">h = <strong>${F(SQ("6"),"3")}a</strong></span><br/>體積 <span class="m">V = <strong>${F(SQ("2"),"12")}a³</strong></span><br/>外接球 R = <span class="m"><strong>${F(SQ("6"),"4")}a</strong></span>｜內切球 r = <span class="m"><strong>${F(SQ("6"),"12")}a</strong></span></div>
               </div>
               <div class="lab">
                 <div class="lab-top">
@@ -3459,6 +3553,7 @@
           <button class="btn" ${state.ch === CHAPTERS.length - 1 ? 'disabled' : ''} onclick="selectCh(${state.ch + 1})">下一章</button>
         </footer>`;
       initLabs();
+      upgradeRadicals(document.getElementById("page"));
       syncLectureUI();
       updateReadProgress();
     }
@@ -3531,6 +3626,7 @@
           </section>`).join("")}
         ${!starCards.length && !wrongQs.length ? `<p style="color:var(--muted);margin-top:28px;font-size:0.88rem;">目前清單為空。可在各章節右上角點擊書籤圖示收藏重點，或前往觀念檢核練習。</p>` : ""}`;
       initLabs();
+      upgradeRadicals(document.getElementById("page"));
       syncLectureUI();
       updateReadProgress();
     }
@@ -3579,7 +3675,7 @@
       save();
       renderSidebar();
       const el = document.getElementById(`q-${qid}`);
-      if (el) el.outerHTML = renderQuizCard(q);
+      if (el) { el.outerHTML = renderQuizCard(q); upgradeRadicals(document.getElementById(`q-${qid}`)); }
       if (state.voiceMode === "auto") playAudioItem(qid, "觀念解析");
     }
 
@@ -3606,6 +3702,7 @@
         if (fb) {
           fb.style.display = "block";
           fb.textContent = `再確認一次 — ${q.bad}`;
+          upgradeRadicals(fb);
         }
         whisper("可以搭配該章節講義再核對一次觀念。");
       }
@@ -3621,7 +3718,7 @@
         playSfx("tick");
         save();
         const el = document.getElementById(`ex-${id}`);
-        if (el) el.outerHTML = renderEx(id);
+        if (el) { el.outerHTML = renderEx(id); upgradeRadicals(document.getElementById(`ex-${id}`)); }
         renderStatus();
         syncLectureUI();
         if (firstTry) addBreak(1, stageReply("exOk"));
@@ -3631,7 +3728,7 @@
         playSfx("cross");
         save();
         const el = document.getElementById(`ex-${id}`);
-        if (el) el.outerHTML = renderEx(id);
+        if (el) { el.outerHTML = renderEx(id); upgradeRadicals(document.getElementById(`ex-${id}`)); }
       }
     }
 
@@ -3641,7 +3738,7 @@
       playSfx("flip");
       save();
       const el = document.getElementById(`ex-${id}`);
-      if (el) el.outerHTML = renderEx(id);
+      if (el) { el.outerHTML = renderEx(id); upgradeRadicals(document.getElementById(`ex-${id}`)); }
       whisper(stageReply("exPeek"));
       if (state.voiceMode === "auto" && e) playAudioItem(id, e.q, `ex-${id}`);
     }
@@ -3696,6 +3793,7 @@
             <button class="btn" id="tf-next" style="display:none;" onclick="nextTF()">下一題（Enter） →</button>
           </div>
         </div>`;
+      upgradeRadicals(page);
       tfTimer = setInterval(() => {
         tfRemain -= 60;
         const bar = document.getElementById("tf-bar");
@@ -3732,6 +3830,7 @@
         fb.textContent = val === null ? `時間到 — ${item.fb}` : stageReply("tfBad", item.fb);
       }
       fb.style.display = "block";
+      upgradeRadicals(fb);
       const playTfBtn = document.createElement("button");
       playTfBtn.className = "mini-link audio-btn";
       playTfBtn.style.marginLeft = "8px";
@@ -3805,6 +3904,7 @@
       document.getElementById("print-sheet").innerHTML = `
         <div class="ps-head"><strong>數A筆記・考前小抄</strong><span>共 ${items.length} 節</span></div>
         <div class="ps-cols">${items.map(x => `<div class="ps-item"><h3>${x.t}</h3>${x.b}</div>`).join("")}</div>`;
+      upgradeRadicals(document.getElementById("print-sheet"));
       window.print();
     }
 
@@ -3995,6 +4095,7 @@
           ${lbl(A, "A", "currentColor", 6, -4)}${lbl(B, "B", "var(--muted)", -14, 12)}${lbl(C, "C", "var(--muted)", 6, 12)}${lbl(D, "D", "var(--muted)", 6, 12)}
           ${lbl(O, "O (R:r=3:1)", "var(--mint)", 8, 2)}${lbl(G, "G", "var(--amber)", 6, 12)}${lbl(M, "M (兩面角 θ)", "var(--crimson)", 6, -4)}`;
         document.getElementById("l3d-cap").textContent = "綠段 AO = 外接球半徑 R (√6/4 a)｜黃段 OG = 內切球半徑 r (√6/12 a)｜紅虛線 ∠AMD = 兩面角 θ (cosθ = 1/3)";
+        upgradeRadicals(document.getElementById("l3d-cap"));
       } else {
         const E1 = proj([-1.55, -0.5, -1.05]), E2 = proj([1.55, -0.5, -1.05]), E3 = proj([1.55, -0.5, 1.05]), E4 = proj([-1.55, -0.5, 1.05]);
         const L1 = proj([-1.35, -0.5, 0.55]), L2 = proj([1.35, -0.5, 0.55]);
