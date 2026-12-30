@@ -1700,7 +1700,7 @@
 
     // ================= FIREFLY LECTURE VOICE ENGINE (MANUAL / AUTO) =================
     const AUDIO_FALLBACK_BASE = "https://webo9804.github.io/math-a-notes/audio/";
-    const AUDIO_CACHE_VER = "v8";
+    const AUDIO_CACHE_VER = "v9";
     const VOICE_RATES = [1.0, 1.15, 1.3, 1.5, 0.9];
     const lectureAudio = (typeof Audio !== "undefined") ? new Audio() : null;
     let lectureQueue = [];
@@ -1708,6 +1708,14 @@
     let lectureCurrentId = null;
     let lectureContinuous = false;
     let lectureTriedFallback = false;
+    let lectureNextTimer = null;
+
+    function clearLectureNextTimer() {
+      if (lectureNextTimer) {
+        clearTimeout(lectureNextTimer);
+        lectureNextTimer = null;
+      }
+    }
 
     function fmtAudioTime(sec) {
       if (!isFinite(sec) || sec < 0) return "0:00";
@@ -1791,6 +1799,7 @@
           startChapterLecture(state.ch);
         }
       } else {
+        clearLectureNextTimer();
         lectureContinuous = false;
         whisper("已切換至手動點播：點擊任意播放鍵即可單段收聽。");
       }
@@ -1860,6 +1869,7 @@
     }
 
     function playQueueCurrent(autoScroll = true) {
+      clearLectureNextTimer();
       if (!lectureAudio || lectureIdx < 0 || lectureIdx >= lectureQueue.length) return;
       const item = lectureQueue[lectureIdx];
       lectureCurrentId = item.id;
@@ -1884,6 +1894,7 @@
     }
 
     function lectureTogglePlay() {
+      clearLectureNextTimer();
       if (!lectureAudio) return;
       if (!lectureCurrentId) {
         startChapterLecture(state.ch);
@@ -1912,6 +1923,7 @@
     }
 
     function stopLecture(hideBar = false) {
+      clearLectureNextTimer();
       if (lectureAudio) {
         lectureAudio.pause();
         lectureAudio.currentTime = 0;
@@ -1970,8 +1982,16 @@
       lectureAudio.addEventListener("ended", () => {
         if (lectureCurrentId) markListened(lectureCurrentId);
         if (lectureContinuous && lectureIdx + 1 < lectureQueue.length) {
-          lectureIdx++;
-          playQueueCurrent(true);
+          clearLectureNextTimer();
+          syncLectureUI();
+          lectureNextTimer = setTimeout(() => {
+            lectureNextTimer = null;
+            if (!lectureContinuous) return;
+            if (lectureIdx + 1 < lectureQueue.length) {
+              lectureIdx++;
+              playQueueCurrent(true);
+            }
+          }, 680);
         } else {
           syncLectureUI();
         }
